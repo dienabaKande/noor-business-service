@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { Check, Download, Printer, FileText, Truck, PackageCheck, ClipboardList, Sprout } from "lucide-react";
-import { useAuth } from "@/lib/auth";
-import { ordersTable, orderItemsTable, type OrderRow, type OrderItemRow } from "@/lib/catalog";
+import { supabase } from "@/integrations/supabase/client";
+import { orderItemsTable, type OrderRow, type OrderItemRow } from "@/lib/catalog";
 import { fcfa, dateFr, orderStatusLabel, payStatusLabel, paymentLabel } from "@/lib/format";
 import { downloadReceipt, printReceipt } from "@/lib/receipt";
 import { downloadInvoiceHtml, exportInvoicePdf } from "@/lib/invoice";
@@ -34,39 +35,80 @@ const ORDER_FLOW = ["pending", "preparing", "shipped", "delivering", "delivered"
 
 function TrackingPage() {
   const { number } = Route.useParams();
-  const { user, loading } = useAuth();
+  // Suivi sans compte : on demande le téléphone utilisé à la commande.
+  // On le retient pour cette session (sessionStorage) pour éviter de le
+  // redemander juste après avoir passé la commande.
+  const storageKey = `track_phone_${number}`;
+  const [phone, setPhone] = useState(() => sessionStorage.getItem(storageKey) ?? "");
+  const [submittedPhone, setSubmittedPhone] = useState(() => sessionStorage.getItem(storageKey) ?? "");
 
-  const { data: order, isLoading } = useQuery({
-    queryKey: ["order", number, user?.id],
-    enabled: !!user,
+  const { data: order, isLoading, isFetched } = useQuery({
+    queryKey: ["track-order", number, submittedPhone],
+    enabled: !!submittedPhone,
     queryFn: async () => {
-      const { data, error } = await ordersTable().select("*").eq("order_number", number).maybeSingle();
+      const { data, error } = await supabase.rpc("track_order", {
+        p_order_number: number,
+        p_phone: submittedPhone,
+      });
       if (error) throw error;
-      return (data as OrderRow | null) ?? null;
+      const row = (data as OrderRow[] | null)?.[0] ?? null;
+      if (row) sessionStorage.setItem(storageKey, submittedPhone);
+      return row;
     },
   });
 
   const { data: company } = useQuery({ queryKey: ["company-settings"], queryFn: fetchCompanySettings });
   const { data: items = [] } = useQuery({
-    queryKey: ["order-items", order?.id],
+    queryKey: ["track-order-items", number, submittedPhone],
     enabled: !!order,
     queryFn: async () => {
-      const { data, error } = await orderItemsTable().select("*").eq("order_id", order!.id);
+      const { data, error } = await supabase.rpc("track_order_items", {
+        p_order_number: number,
+        p_phone: submittedPhone,
+      });
       if (error) throw error;
       return (data ?? []) as OrderItemRow[];
     },
   });
 
-  if (loading || isLoading) return <div className="py-24 text-center text-muted-foreground">Chargement…</div>;
-
-  if (!user) {
+  if (!submittedPhone || (isFetched && !order)) {
     return (
-      <Empty title="Suivi de commande" text="Connectez-vous pour consulter le suivi de cette commande." to="/auth" cta="Se connecter" />
+      <div className="mx-auto max-w-md px-4 py-24 text-center">
+        <h1 className="display text-4xl tracking-tight">Suivi de commande</h1>
+        <p className="mt-3 text-muted-foreground">
+          Entrez le numéro de téléphone utilisé pour la commande {number} afin d'en voir le suivi.
+        </p>
+        <form
+          className="mt-6 flex flex-col gap-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!phone.trim()) return;
+            setSubmittedPhone(phone.trim());
+          }}
+        >
+          <input
+            type="tel"
+            required
+            placeholder="+221 77 000 00 00"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            className="rounded-xl border-2 border-ink/15 px-4 py-2.5 text-sm"
+          />
+          <button type="submit" className="rounded-full bg-ink px-6 py-2.5 font-semibold text-ink-foreground">
+            Voir ma commande
+          </button>
+        </form>
+        {isFetched && !order && submittedPhone && (
+          <p className="mt-4 text-sm text-destructive">
+            Aucune commande {number} ne correspond à ce numéro. Vérifiez le numéro saisi.
+          </p>
+        )}
+      </div>
     );
   }
-  if (!order) {
-    return <Empty title="Commande introuvable" text={`Aucune commande ${number} n'est liée à votre compte.`} to="/compte" cta="Mes commandes" />;
-  }
+
+  if (isLoading) return <div className="py-24 text-center text-muted-foreground">Chargement…</div>;
+  if (!order) return null;
 
   const cancelled = order.status === "cancelled" || order.status === "returned";
   const flowIndex = ORDER_FLOW.indexOf(order.status);
@@ -74,7 +116,7 @@ function TrackingPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-12">
       <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-muted-foreground">
-        <Link to="/compte" className="hover:text-foreground">Mon compte</Link> / Suivi
+        Suivi de commande
       </p>
       <div className="mt-3 flex flex-wrap items-end justify-between gap-4 border-b border-ink/15 pb-5">
         <div>

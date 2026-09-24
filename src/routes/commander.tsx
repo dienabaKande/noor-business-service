@@ -5,6 +5,7 @@ import { useCart } from "@/lib/cart";
 import { useAuth } from "@/lib/auth";
 import { fcfa } from "@/lib/format";
 import { fetchZones, ordersTable, orderItemsTable } from "@/lib/catalog";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { frMessage } from "@/lib/errors";
 
@@ -50,11 +51,6 @@ function CheckoutPage() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) {
-      toast.error("Connectez-vous pour finaliser la commande");
-      navigate({ to: "/auth" });
-      return;
-    }
     if (!lines.length) return;
     if (!zone) {
       toast.error("Choisissez une zone de livraison");
@@ -62,44 +58,53 @@ function CheckoutPage() {
     }
     setBusy(true);
     try {
-      const orderNumber = `PMD-${Date.now().toString(36).toUpperCase()}`;
-      const { data, error } = await ordersTable()
-        .insert({
-          order_number: orderNumber,
-          user_id: user.id,
-          customer_name: form.name.trim(),
-          phone: form.phone.trim(),
-          address: form.address.trim(),
-          zone_id: zone.id,
-          zone_label: `${zone.name} (${zone.region})`,
-          note: form.note.trim() || null,
-          method,
-          pay_status: "pending",
-          status: "pending",
-          subtotal,
-          delivery_fee: fee,
-          total,
-        })
-        .select("id, order_number")
-        .single();
+      // Tout passe désormais par place_order() côté serveur : elle vérifie
+      // le stock (verrouillage anti-survente) et recalcule elle-même le
+      // prix à partir de la vraie base de données — impossible de modifier
+      // le montant à payer depuis les outils développeur du navigateur.
+      const { data, error } = await supabase.rpc("place_order", {
+        p_customer_name: form.name.trim(),
+        p_phone: form.phone.trim(),
+        p_address: form.address.trim(),
+        p_zone_id: zone.id,
+        p_note: form.note.trim() || null,
+        p_method: method,
+        p_items: lines.map((l) => ({ product_id: l.id, quantity: l.quantity })),
+        p_user_id: user?.id ?? null,
+      });
       if (error) throw error;
+      const order = Array.isArray(data) ? data[0] : data;
+      if (!order) throw new Error("Commande introuvable après création");
+      const orderNumber = order.order_number as string;
 
-      const { error: itemsError } = await orderItemsTable().insert(
-        lines.map((l) => ({
-          order_id: data.id,
-          product_id: l.id,
-          product_name: l.name,
-          image_url: l.image,
-          unit_price: l.price,
-          quantity: l.quantity,
-        })),
-      );
-      if (itemsError) throw itemsError;
+      // Wave, Orange Money et Free Money passent par PayDunya pour un
+      // paiement en ligne automatique. La commande est déjà enregistrée
+      // (stock décrémenté) ; si l'initiation échoue, rien n'est perdu.
+      if (method === "wave" || method === "orange_money" || method === "free_money") {
+        const { data: paymentData, error: paymentError } = await supabase.functions.invoke(
+          "initiate-payment",
+          { body: { order_id: order.id } },
+        );
+        if (paymentError || !paymentData?.checkout_url) {
+          console.error("Erreur initiation paiement:", paymentError ?? paymentData);
+          toast.error("Commande enregistrée, mais le paiement en ligne n'a pas pu être initié.", {
+            description: "Réessayez ou contactez-nous.",
+          });
+          setBusy(false);
+          return;
+        }
+        clear();
+        sessionStorage.setItem(`track_phone_${orderNumber}`, form.phone.trim());
+        window.location.href = paymentData.checkout_url;
+        return;
+      }
 
       clear();
-      toast.success("Commande enregistrée", { description: `Numéro ${data.order_number}` });
-      navigate({ to: "/commande/$number", params: { number: data.order_number } });
+      sessionStorage.setItem(`track_phone_${orderNumber}`, form.phone.trim());
+      toast.success("Commande enregistrée", { description: `Numéro ${orderNumber}` });
+      navigate({ to: "/commande/$number", params: { number: orderNumber } });
     } catch (err) {
+      console.error("Erreur commande:", err);
       toast.error("Votre commande n'a pas pu être enregistrée", {
         description: frMessage(err),
       });

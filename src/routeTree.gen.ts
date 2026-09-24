@@ -11,12 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
-import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CommanderRouteImport } from './routes/commander'
-import { Route as CompteRouteImport } from './routes/compte'
 import { Route as LegalRouteImport } from './routes/legal'
 import { Route as PanierRouteImport } from './routes/panier'
 import { Route as RechercheRouteImport } from './routes/recherche'
+import { Route as SuiviRouteImport } from './routes/suivi'
 import { Route as AdminLoginRouteImport } from './routes/admin_.login'
 import { Route as CategorieSlugRouteImport } from './routes/categorie.$slug'
 import { Route as CommandeNumberRouteImport } from './routes/commande.$number'
@@ -32,19 +31,9 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const CommanderRoute = CommanderRouteImport.update({
   id: '/commander',
   path: '/commander',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CompteRoute = CompteRouteImport.update({
-  id: '/compte',
-  path: '/compte',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LegalRoute = LegalRouteImport.update({
@@ -60,6 +49,11 @@ const PanierRoute = PanierRouteImport.update({
 const RechercheRoute = RechercheRouteImport.update({
   id: '/recherche',
   path: '/recherche',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SuiviRoute = SuiviRouteImport.update({
+  id: '/suivi',
+  path: '/suivi',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminLoginRoute = AdminLoginRouteImport.update({
@@ -86,12 +80,11 @@ const ProduitSlugRoute = ProduitSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
-  '/auth': typeof AuthRoute
   '/commander': typeof CommanderRoute
-  '/compte': typeof CompteRoute
   '/legal': typeof LegalRoute
   '/panier': typeof PanierRoute
   '/recherche': typeof RechercheRoute
+  '/suivi': typeof SuiviRoute
   '/admin/login': typeof AdminLoginRoute
   '/categorie/$slug': typeof CategorieSlugRoute
   '/commande/$number': typeof CommandeNumberRoute
@@ -100,12 +93,11 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
-  '/auth': typeof AuthRoute
   '/commander': typeof CommanderRoute
-  '/compte': typeof CompteRoute
   '/legal': typeof LegalRoute
   '/panier': typeof PanierRoute
   '/recherche': typeof RechercheRoute
+  '/suivi': typeof SuiviRoute
   '/admin/login': typeof AdminLoginRoute
   '/categorie/$slug': typeof CategorieSlugRoute
   '/commande/$number': typeof CommandeNumberRoute
@@ -115,12 +107,11 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
-  '/auth': typeof AuthRoute
   '/commander': typeof CommanderRoute
-  '/compte': typeof CompteRoute
   '/legal': typeof LegalRoute
   '/panier': typeof PanierRoute
   '/recherche': typeof RechercheRoute
+  '/suivi': typeof SuiviRoute
   '/admin_/login': typeof AdminLoginRoute
   '/categorie/$slug': typeof CategorieSlugRoute
   '/commande/$number': typeof CommandeNumberRoute
@@ -131,12 +122,11 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
-    | '/auth'
     | '/commander'
-    | '/compte'
     | '/legal'
     | '/panier'
     | '/recherche'
+    | '/suivi'
     | '/admin/login'
     | '/categorie/$slug'
     | '/commande/$number'
@@ -145,12 +135,11 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin'
-    | '/auth'
     | '/commander'
-    | '/compte'
     | '/legal'
     | '/panier'
     | '/recherche'
+    | '/suivi'
     | '/admin/login'
     | '/categorie/$slug'
     | '/commande/$number'
@@ -159,12 +148,11 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
-    | '/auth'
     | '/commander'
-    | '/compte'
     | '/legal'
     | '/panier'
     | '/recherche'
+    | '/suivi'
     | '/admin_/login'
     | '/categorie/$slug'
     | '/commande/$number'
@@ -174,12 +162,11 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
-  AuthRoute: typeof AuthRoute
   CommanderRoute: typeof CommanderRoute
-  CompteRoute: typeof CompteRoute
   LegalRoute: typeof LegalRoute
   PanierRoute: typeof PanierRoute
   RechercheRoute: typeof RechercheRoute
+  SuiviRoute: typeof SuiviRoute
   AdminLoginRoute: typeof AdminLoginRoute
   CategorieSlugRoute: typeof CategorieSlugRoute
   CommandeNumberRoute: typeof CommandeNumberRoute
@@ -202,25 +189,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/commander': {
       id: '/commander'
       path: '/commander'
       fullPath: '/commander'
       preLoaderRoute: typeof CommanderRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/compte': {
-      id: '/compte'
-      path: '/compte'
-      fullPath: '/compte'
-      preLoaderRoute: typeof CompteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/legal': {
@@ -242,6 +215,13 @@ declare module '@tanstack/react-router' {
       path: '/recherche'
       fullPath: '/recherche'
       preLoaderRoute: typeof RechercheRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/suivi': {
+      id: '/suivi'
+      path: '/suivi'
+      fullPath: '/suivi'
+      preLoaderRoute: typeof SuiviRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin_/login': {
@@ -278,12 +258,11 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
-  AuthRoute: AuthRoute,
   CommanderRoute: CommanderRoute,
-  CompteRoute: CompteRoute,
   LegalRoute: LegalRoute,
   PanierRoute: PanierRoute,
   RechercheRoute: RechercheRoute,
+  SuiviRoute: SuiviRoute,
   AdminLoginRoute: AdminLoginRoute,
   CategorieSlugRoute: CategorieSlugRoute,
   CommandeNumberRoute: CommandeNumberRoute,

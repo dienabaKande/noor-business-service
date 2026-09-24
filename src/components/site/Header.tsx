@@ -11,7 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 
 export function Header() {
   const { count } = useCart();
-  const { user, isStaff } = useAuth();
+  const { isStaff } = useAuth();
   const navigate = useNavigate();
   const [term, setTerm] = useState("");
   const { data: categories = [] } = useQuery({ queryKey: ["categories"], queryFn: fetchCategories });
@@ -47,8 +47,8 @@ export function Header() {
                   {c.name}
                 </Link>
               ))}
-              <Link to="/compte" className="rounded-md px-3 py-2.5 text-lg font-semibold hover:bg-secondary">
-                Mes commandes
+              <Link to="/suivi" className="rounded-md px-3 py-2.5 text-lg font-semibold hover:bg-secondary">
+                Suivre ma commande
               </Link>
               {isStaff && (
                 <Link to="/admin" className="rounded-md px-3 py-2.5 text-lg font-semibold hover:bg-secondary">
@@ -90,8 +90,8 @@ export function Header() {
 
 
         <div className="ml-auto flex items-center gap-1 md:ml-2">
-          <Button asChild variant="ghost" size="icon" aria-label="Compte">
-            <Link to={user ? "/compte" : "/auth"}>
+          <Button asChild variant="ghost" size="icon" aria-label="Suivre ma commande">
+            <Link to="/suivi">
               <User />
             </Link>
           </Button>

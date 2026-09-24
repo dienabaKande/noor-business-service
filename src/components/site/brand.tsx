@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import lockup from "@/assets/pmd-lockup.png.asset.json";
+import lockup from "@/assets/pmd-lockup.png";
 import {
   Apple,
   Footprints,
@@ -55,7 +55,7 @@ export function Logo({
       aria-label="PMD — def bamou"
     >
       <img
-        src={lockup.url}
+        src={lockup}
         alt="PMD def bamou"
         className={compact ? "h-8 w-auto" : "h-11 w-auto"}
         width={1115}
