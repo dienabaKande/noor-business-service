@@ -3,10 +3,10 @@ import { createFileRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/legal")({
   head: () => ({
     meta: [
-      { title: "Mentions légales & CGV — PMD Sénégal" },
-      { name: "description", content: "Conditions générales de vente, livraison, retours et données personnelles de la marketplace PMD au Sénégal." },
-      { property: "og:title", content: "Mentions légales & CGV — PMD" },
-      { property: "og:description", content: "CGV, livraison, retours et confidentialité PMD." },
+      { title: "Mentions légales & CGV — NOOR BUSINESS SERVICE" },
+      { name: "description", content: "Conditions générales de vente, livraison, retours et données personnelles de la marketplace NOOR BUSINESS SERVICE au Sénégal." },
+      { property: "og:title", content: "Mentions légales & CGV — NOOR BUSINESS SERVICE" },
+      { property: "og:description", content: "CGV, livraison, retours et confidentialité NOOR BUSINESS SERVICE." },
     ],
   }),
   component: LegalPage,
@@ -16,7 +16,7 @@ const SECTIONS = [
   {
     id: "editeur",
     title: "Éditeur",
-    body: "PMD (def bamou) — marketplace généraliste basée à Dakar, Sénégal. Contact : +221 77 000 00 00. NINEA et RCCM en cours d'immatriculation.",
+    body: "NOOR BUSINESS SERVICE — marketplace généraliste basée à Dakar, Sénégal. Contact : +221 77 161 39 07. NINEA et RCCM en cours d'immatriculation.",
   },
   {
     id: "cgv",

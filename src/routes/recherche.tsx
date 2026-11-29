@@ -26,14 +26,14 @@ export const Route = createFileRoute("/recherche")({
   }),
   head: () => ({
     meta: [
-      { title: "Recherche — PMD, maraîcher sénégalais" },
+      { title: "Recherche — NOOR BUSINESS SERVICE" },
       {
         name: "description",
         content:
-          "Recherchez légumes, fruits, herbes et paniers PMD par rayon, prix, variété, origine et mode de culture.",
+          "Recherchez légumes, fruits, herbes et paniers NOOR BUSINESS SERVICE par rayon, prix, variété, origine et mode de culture.",
       },
-      { property: "og:title", content: "Recherche — PMD" },
-      { property: "og:description", content: "Trouvez vos produits maraîchers PMD, livrés à Dakar." },
+      { property: "og:title", content: "Recherche — NOOR BUSINESS SERVICE" },
+      { property: "og:description", content: "Trouvez vos produits sur NOOR BUSINESS SERVICE, livrés à Dakar." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

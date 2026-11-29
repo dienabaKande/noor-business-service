@@ -15,7 +15,7 @@ export function receiptHtml(order: OrderRow, items: OrderItemRow[]) {
 
   return `<!doctype html>
 <html lang="fr"><head><meta charset="utf-8" />
-<title>Reçu ${escapeHtml(order.order_number)} — PMD</title>
+<title>Reçu ${escapeHtml(order.order_number)} — NOOR BUSINESS SERVICE</title>
 <style>
   *{box-sizing:border-box}
   body{font-family:"Work Sans",system-ui,sans-serif;color:#1e2b21;background:#f6f4ee;margin:0;padding:40px}
@@ -32,7 +32,7 @@ export function receiptHtml(order: OrderRow, items: OrderItemRow[]) {
   @media print{body{background:#fff;padding:0}.sheet{border:0}}
 </style></head>
 <body><div class="sheet">
-  <p class="muted">PMD · def bamou</p>
+  <p class="muted">NOOR BUSINESS SERVICE</p>
   <h1>Reçu de commande</h1>
   <p class="muted" style="margin-top:8px">${escapeHtml(order.order_number)} · ${escapeHtml(dateFr(order.created_at))}</p>
   <table>

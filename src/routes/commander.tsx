@@ -1,30 +1,22 @@
-import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useCart } from "@/lib/cart";
 import { useAuth } from "@/lib/auth";
 import { fcfa } from "@/lib/format";
-import { fetchZones, ordersTable, orderItemsTable } from "@/lib/catalog";
+import { fetchZones } from "@/lib/catalog";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { frMessage } from "@/lib/errors";
-
-
-const METHODS = [
-  { id: "wave", label: "Wave", hint: "Paiement mobile instantané" },
-  { id: "orange_money", label: "Orange Money", hint: "Validation par code USSD" },
-  { id: "free_money", label: "Free Money", hint: "Paiement mobile Free" },
-  { id: "card", label: "Carte bancaire", hint: "Visa / Mastercard" },
-  { id: "cod", label: "À la livraison", hint: "Espèces à la réception" },
-];
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 export const Route = createFileRoute("/commander")({
   head: () => ({
     meta: [
-      { title: "Commander — PMD Sénégal" },
-      { name: "description", content: "Finalisez votre commande PMD : adresse, zone de livraison et paiement Wave, Orange Money, Free Money ou cash." },
-      { property: "og:title", content: "Commander — PMD" },
-      { property: "og:description", content: "Livraison Dakar et régions, paiement mobile money ou à la livraison." },
+      { title: "Commander — NOOR BUSINESS SERVICE" },
+      { name: "description", content: "Finalisez votre commande NOOR BUSINESS SERVICE : adresse, zone de livraison, puis confirmation et paiement par WhatsApp." },
+      { property: "og:title", content: "Commander — NOOR BUSINESS SERVICE" },
+      { property: "og:description", content: "Livraison Dakar et régions, confirmation de la commande par WhatsApp." },
     ],
   }),
   component: CheckoutPage,
@@ -33,11 +25,9 @@ export const Route = createFileRoute("/commander")({
 function CheckoutPage() {
   const { lines, subtotal, clear } = useCart();
   const { user } = useAuth();
-  const navigate = useNavigate();
   const { data: zones = [] } = useQuery({ queryKey: ["zones"], queryFn: fetchZones });
 
   const [zoneId, setZoneId] = useState("");
-  const [method, setMethod] = useState("wave");
   const [form, setForm] = useState({ name: "", phone: "", address: "", note: "" });
   const [busy, setBusy] = useState(false);
 
@@ -58,17 +48,16 @@ function CheckoutPage() {
     }
     setBusy(true);
     try {
-      // Tout passe désormais par place_order() côté serveur : elle vérifie
-      // le stock (verrouillage anti-survente) et recalcule elle-même le
-      // prix à partir de la vraie base de données — impossible de modifier
-      // le montant à payer depuis les outils développeur du navigateur.
+      // La commande est enregistrée côté serveur par place_order() :
+      // vérification du stock (anti-survente) et recalcul du prix réel.
+      // Le paiement se règle ensuite avec la boutique sur WhatsApp.
       const { data, error } = await supabase.rpc("place_order", {
         p_customer_name: form.name.trim(),
         p_phone: form.phone.trim(),
         p_address: form.address.trim(),
         p_zone_id: zone.id,
         p_note: form.note.trim() || null,
-        p_method: method,
+        p_method: "cod",
         p_items: lines.map((l) => ({ product_id: l.id, quantity: l.quantity })),
         p_user_id: user?.id ?? null,
       });
@@ -77,42 +66,35 @@ function CheckoutPage() {
       if (!order) throw new Error("Commande introuvable après création");
       const orderNumber = order.order_number as string;
 
-      // Wave, Orange Money et Free Money passent par PayDunya pour un
-      // paiement en ligne automatique. La commande est déjà enregistrée
-      // (stock décrémenté) ; si l'initiation échoue, rien n'est perdu.
-      if (method === "wave" || method === "orange_money" || method === "free_money") {
-        const { data: paymentData, error: paymentError } = await supabase.functions.invoke(
-          "initiate-payment",
-          { body: { order_id: order.id } },
-        );
-        if (paymentError || !paymentData?.checkout_url) {
-          console.error("Erreur initiation paiement:", paymentError ?? paymentData);
-          toast.error("Commande enregistrée, mais le paiement en ligne n'a pas pu être initié.", {
-            description: "Réessayez ou contactez-nous.",
-          });
-          setBusy(false);
-          return;
-        }
-        clear();
-        sessionStorage.setItem(`track_phone_${orderNumber}`, form.phone.trim());
-        window.location.href = paymentData.checkout_url;
-        return;
-      }
+      // On garde une copie des lignes avant de vider le panier.
+      const waLines = lines.map((l) => ({ name: l.name, quantity: l.quantity, price: l.price }));
+      const waSubtotal = subtotal;
+      const waTotal = Number(order.total ?? order.total_fcfa ?? total);
 
-      clear();
       sessionStorage.setItem(`track_phone_${orderNumber}`, form.phone.trim());
-      toast.success("Commande enregistrée", { description: `Numéro ${orderNumber}` });
-      navigate({ to: "/commande/$number", params: { number: orderNumber } });
+      clear();
+
+      // Redirection vers WhatsApp avec le détail complet + frais de livraison.
+      window.location.href = buildWhatsAppUrl({
+        orderNumber,
+        customerName: form.name.trim(),
+        phone: form.phone.trim(),
+        address: form.address.trim(),
+        zoneName: zone.name,
+        note: form.note.trim() || undefined,
+        lines: waLines,
+        subtotal: waSubtotal,
+        deliveryFee: fee,
+        total: waTotal,
+      });
     } catch (err) {
       console.error("Erreur commande:", err);
       toast.error("Votre commande n'a pas pu être enregistrée", {
         description: frMessage(err),
       });
-    } finally {
       setBusy(false);
     }
   };
-
 
   if (!lines.length) {
     return (
@@ -135,7 +117,7 @@ function CheckoutPage() {
             <legend className="font-mono text-[11px] uppercase tracking-[0.25em] text-ember">Coordonnées</legend>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <Field label="Nom complet" value={form.name} onChange={(v) => setForm({ ...form, name: v })} required />
-              <Field label="Téléphone" value={form.phone} onChange={(v) => setForm({ ...form, phone: v })} required placeholder="+221 77 000 00 00" />
+              <Field label="Téléphone" value={form.phone} onChange={(v) => setForm({ ...form, phone: v })} required placeholder="+221 77 161 39 07" />
               <div className="sm:col-span-2">
                 <Field label="Adresse de livraison" value={form.address} onChange={(v) => setForm({ ...form, address: v })} required />
               </div>
@@ -168,17 +150,13 @@ function CheckoutPage() {
 
           <fieldset>
             <legend className="font-mono text-[11px] uppercase tracking-[0.25em] text-ember">Paiement</legend>
-            <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              {METHODS.map((m) => (
-                <label
-                  key={m.id}
-                  className={`cursor-pointer rounded-xl border-2 p-3 text-sm ${method === m.id ? "border-ink bg-secondary" : "border-ink/10"}`}
-                >
-                  <input type="radio" name="method" className="sr-only" checked={method === m.id} onChange={() => setMethod(m.id)} />
-                  <span className="font-semibold">{m.label}</span>
-                  <span className="block text-xs text-muted-foreground">{m.hint}</span>
-                </label>
-              ))}
+            <div className="mt-3 rounded-xl border-2 border-ink/10 bg-secondary p-4 text-sm">
+              <p className="font-semibold">Confirmation et paiement par WhatsApp</p>
+              <p className="mt-1 text-muted-foreground">
+                Après validation, vous serez redirigé vers WhatsApp avec le détail de votre commande
+                et les frais de livraison. Nous confirmons avec vous et réglons le paiement
+                (Wave, Orange Money ou à la livraison).
+              </p>
             </div>
           </fieldset>
         </div>
@@ -203,7 +181,7 @@ function CheckoutPage() {
             disabled={busy}
             className="mt-6 w-full rounded-full bg-ink py-3 font-semibold text-ink-foreground transition-colors hover:bg-ember hover:text-ember-foreground disabled:opacity-50"
           >
-            {busy ? "Envoi…" : "Valider la commande"}
+            {busy ? "Envoi…" : "Commander sur WhatsApp"}
           </button>
         </aside>
       </form>
@@ -241,6 +219,5 @@ function Field({
         className="mt-1 w-full rounded-lg border-2 border-ink/15 bg-card px-3 py-2 text-sm outline-none focus:border-ember"
       />
     </label>
-
   );
 }

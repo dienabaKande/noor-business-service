@@ -30,16 +30,25 @@ Deno.serve(async (req) => {
 
     const masterKey = Deno.env.get("PAYDUNYA_MASTER_KEY")!;
     const receivedHash = payload?.hash ?? payload?.data?.hash;
-    if (receivedHash) {
-      const encoder = new TextEncoder();
-      const digest = await crypto.subtle.digest("SHA-512", encoder.encode(masterKey));
-      const computedHash = Array.from(new Uint8Array(digest))
-        .map((b) => b.toString(16).padStart(2, "0"))
-        .join("");
-      if (computedHash !== receivedHash) {
-        console.error("Hash de vérification invalide, requête rejetée");
-        return new Response(JSON.stringify({ error: "Hash invalide" }), { status: 401 });
-      }
+
+    // Le hash n'est JAMAIS optionnel : cette fonction est déployée avec
+    // --no-verify-jwt (obligatoire pour que PayDunya puisse l'appeler), ce qui
+    // veut dire que n'importe qui sur Internet peut l'appeler directement.
+    // Sans cette vérification obligatoire, un client pourrait marquer sa
+    // propre commande "payée" sans jamais payer.
+    if (!receivedHash) {
+      console.error("Hash manquant dans le webhook, requête rejetée");
+      return new Response(JSON.stringify({ error: "Hash manquant" }), { status: 401 });
+    }
+
+    const encoder = new TextEncoder();
+    const digest = await crypto.subtle.digest("SHA-512", encoder.encode(masterKey));
+    const computedHash = Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+    if (computedHash !== receivedHash) {
+      console.error("Hash de vérification invalide, requête rejetée");
+      return new Response(JSON.stringify({ error: "Hash invalide" }), { status: 401 });
     }
 
     const status = payload?.status ?? payload?.data?.status;

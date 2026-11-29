@@ -20,8 +20,8 @@ export function Footer() {
         <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
             <Logo onLight={false} />
-            <p className="mt-5 max-w-sm text-sm leading-relaxed text-ink-foreground/70">
-              Maraîcher sénégalais. Récolté le matin, livré le jour même.
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-panel-foreground/75">
+              Tout ce qu'il vous faut, livré à Dakar et dans les régions du Sénégal.
             </p>
             <div className="mt-6 flex gap-2">
               {socials.map(({ label, href, Icon }) => (
@@ -31,7 +31,7 @@ export function Footer() {
                   target="_blank"
                   rel="noreferrer"
                   aria-label={label}
-                  className="group grid size-10 place-items-center rounded-full border border-ink-foreground/15 transition-all duration-300 hover:-translate-y-0.5 hover:border-ink-foreground/40 hover:bg-ink-foreground hover:text-ink"
+                  className="group grid size-10 place-items-center rounded-full border border-panel-foreground/20 text-panel-foreground/80 transition-all duration-300 hover:-translate-y-0.5 hover:border-panel-foreground/50 hover:bg-panel-foreground hover:text-panel"
                 >
                   <Icon className="size-4" strokeWidth={1.5} />
                 </a>
@@ -40,13 +40,19 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="text-[10px] uppercase tracking-[0.24em] text-ink-foreground/45">Rayons</h3>
-            <ul className="mt-5 space-y-2.5 text-sm text-ink-foreground/80">
+            <h3 className="text-[10px] uppercase tracking-[0.24em] text-panel-foreground/50">
+              Rayons
+            </h3>
+            <ul className="mt-5 space-y-2.5 text-sm text-panel-foreground/85">
               {categories
                 .filter((c) => !c.parent_id)
                 .map((c) => (
                   <li key={c.id}>
-                    <Link to="/categorie/$slug" params={{ slug: c.slug }} className="transition-colors hover:text-ink-foreground">
+                    <Link
+                      to="/categorie/$slug"
+                      params={{ slug: c.slug }}
+                      className="transition-colors hover:text-panel-foreground"
+                    >
                       {c.name}
                     </Link>
                   </li>
@@ -55,15 +61,20 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="text-[10px] uppercase tracking-[0.24em] text-ink-foreground/45">Contact</h3>
-            <ul className="mt-5 space-y-2.5 text-sm text-ink-foreground/80">
+            <h3 className="text-[10px] uppercase tracking-[0.24em] text-panel-foreground/50">
+              Contact
+            </h3>
+            <ul className="mt-5 space-y-2.5 text-sm text-panel-foreground/85">
               <li>
-                <a href="https://wa.me/221770000000" className="transition-colors hover:text-ink-foreground">
-                  +221 77 000 00 00
+                <a
+                  href="https://wa.me/221770000000"
+                  className="transition-colors hover:text-panel-foreground"
+                >
+                  +221 77 161 39 07
                 </a>
               </li>
               <li>
-                <Link to="/legal" className="transition-colors hover:text-ink-foreground">
+                <Link to="/legal" className="transition-colors hover:text-panel-foreground">
                   Mentions légales & CGV
                 </Link>
               </li>
@@ -71,8 +82,8 @@ export function Footer() {
           </div>
         </div>
       </div>
-      <div className="border-t border-ink-foreground/10 py-5 text-center font-mono text-[11px] uppercase tracking-[0.2em] text-ink-foreground/50">
-        © {new Date().getFullYear()} PMD — Dakar, Sénégal
+      <div className="border-t border-panel-foreground/15 py-5 text-center font-mono text-[11px] uppercase tracking-[0.2em] text-panel-foreground/60">
+        © {new Date().getFullYear()} NOOR BUSINESS SERVICE — Dakar, Sénégal
       </div>
     </footer>
   );

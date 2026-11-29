@@ -16,6 +16,11 @@ import {
   ReceiptText,
   Download,
   ShieldAlert,
+  TrendingUp,
+  TrendingDown,
+  ArrowUpRight,
+  Clock,
+  PackageX,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -34,7 +39,15 @@ import {
   type OrderRow,
   type Product,
 } from "@/lib/catalog";
-import { fcfa, dateFr, ORDER_STATUS, PAY_STATUS, paymentLabel, orderStatusLabel, payStatusLabel } from "@/lib/format";
+import {
+  fcfa,
+  dateFr,
+  ORDER_STATUS,
+  PAY_STATUS,
+  paymentLabel,
+  orderStatusLabel,
+  payStatusLabel,
+} from "@/lib/format";
 import {
   fetchCompanySettings,
   fetchRestrictedTerms,
@@ -48,14 +61,19 @@ import {
   type RestrictedTerm,
 } from "@/lib/settings";
 import { downloadCsv, downloadExcel, type Column } from "@/lib/export";
+import { AreaChart, DonutChart, BarList, Sparkline } from "@/components/admin/Charts";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
-      { title: "Back-office — PMD Sénégal" },
-      { name: "description", content: "Gestion du catalogue, des catégories, des zones de livraison et des commandes PMD." },
-      { property: "og:title", content: "Back-office — PMD" },
-      { property: "og:description", content: "Administration de la marketplace PMD." },
+      { title: "Back-office — NOOR BUSINESS SERVICE" },
+      {
+        name: "description",
+        content:
+          "Gestion du catalogue, des catégories, des zones de livraison et des commandes NOOR BUSINESS SERVICE.",
+      },
+      { property: "og:title", content: "Back-office — NOOR BUSINESS SERVICE" },
+      { property: "og:description", content: "Administration de la marketplace NOOR BUSINESS SERVICE." },
     ],
   }),
   component: AdminPage,
@@ -78,30 +96,42 @@ function AdminPage() {
   const [navOpen, setNavOpen] = useState(false);
 
   if (loading)
-    return <div className="py-24 text-center text-ink-foreground/60">Chargement…</div>;
+    return (
+      <div className="grid min-h-screen place-items-center bg-background text-muted-foreground">
+        Chargement…
+      </div>
+    );
 
   if (!user || !isStaff) {
     return (
-      <div className="mx-auto max-w-md px-4 py-24 text-center text-ink-foreground">
-        <h1 className="display text-4xl font-extrabold tracking-tighter">Accès réservé</h1>
-        <p className="mt-3 text-ink-foreground/60">
-          {user ? "Ce compte client n'a pas d'accès équipe." : "Cet espace est réservé à l'équipe PMD."}
-        </p>
-        <Link
-          to="/admin/login"
-          className="mt-6 inline-block rounded-full bg-ember px-6 py-2.5 text-sm font-semibold text-ember-foreground"
-        >
-          Connexion équipe
-        </Link>
-        <Link to="/" className="mt-4 block text-sm text-ink-foreground/60 hover:text-ink-foreground">
-          Retour à la boutique
-        </Link>
+      <div className="grid min-h-screen place-items-center bg-background px-4">
+        <div className="max-w-md text-center">
+          <h1 className="display text-4xl font-extrabold tracking-tighter text-foreground">
+            Accès réservé
+          </h1>
+          <p className="mt-3 text-muted-foreground">
+            {user ? "Ce compte client n'a pas d'accès équipe." : "Cet espace est réservé à l'équipe NOOR BUSINESS SERVICE."}
+          </p>
+          <Link
+            to="/admin/login"
+            className="mt-6 inline-block rounded-full bg-ember px-6 py-2.5 text-sm font-semibold text-ember-foreground transition-transform hover:-translate-y-0.5"
+          >
+            Connexion équipe
+          </Link>
+          <Link to="/" className="mt-4 block text-sm text-muted-foreground hover:text-foreground">
+            Retour à la boutique
+          </Link>
+        </div>
       </div>
     );
   }
 
   const current = TABS.find((t) => t.id === tab)!;
-  const role = roles.includes("admin") ? "Administrateur" : roles.includes("manager") ? "Manager" : "Support";
+  const role = roles.includes("admin")
+    ? "Administrateur"
+    : roles.includes("manager")
+      ? "Manager"
+      : "Support";
 
   const nav = (
     <nav className="flex flex-col gap-1">
@@ -116,12 +146,18 @@ function AdminPage() {
               setTab(t.id);
               setNavOpen(false);
             }}
-            className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
+            className={`group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-all duration-200 ${
               active
-                ? "bg-ember text-ember-foreground font-semibold"
-                : "text-ink-foreground/65 hover:bg-white/5 hover:text-ink-foreground"
+                ? "bg-ember text-ember-foreground font-semibold shadow-[0_4px_20px_-8px] shadow-ember/60"
+                : "text-panel-foreground/70 hover:bg-panel-foreground/5 hover:text-panel-foreground"
             }`}
           >
+            {active && (
+              <span
+                aria-hidden
+                className="absolute left-0 top-1/2 h-6 w-0.5 -translate-y-1/2 rounded-r bg-panel-foreground/40"
+              />
+            )}
             <Icon className="size-4 shrink-0" strokeWidth={1.75} />
             <span className="flex-1">{t.label}</span>
           </button>
@@ -131,27 +167,33 @@ function AdminPage() {
   );
 
   return (
-    <div className="flex min-h-screen bg-ink text-ink-foreground">
+    <div className="flex min-h-screen bg-panel text-panel-foreground">
       {/* Sidebar admin */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-white/10 px-4 py-6 lg:flex">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-panel-foreground/10 px-4 py-6 lg:flex">
         <div className="px-2">
-          <p className="display text-2xl font-extrabold tracking-tighter">PMD</p>
-          <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.25em] text-ember">Back-office</p>
+          <p className="display text-2xl font-extrabold tracking-tighter">NOOR</p>
+          <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.25em] text-ember">
+            Back-office
+          </p>
         </div>
-        <div className="mt-8 flex-1">{nav}</div>
-        <div className="border-t border-white/10 pt-4">
-          <p className="truncate px-3 text-xs text-ink-foreground/60">{user.email}</p>
-          <p className="mt-0.5 px-3 font-mono text-[10px] uppercase tracking-[0.2em] text-ember">{role}</p>
+        <div className="mt-8 flex-1 overflow-y-auto">{nav}</div>
+        <div className="border-t border-panel-foreground/10 pt-4">
+          <div className="px-3">
+            <p className="truncate text-xs text-panel-foreground/70">{user.email}</p>
+            <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.2em] text-ember">
+              {role}
+            </p>
+          </div>
           <Link
             to="/"
-            className="mt-3 flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink-foreground/70 hover:bg-white/5 hover:text-ink-foreground"
+            className="mt-3 flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-panel-foreground/70 transition-colors hover:bg-panel-foreground/5 hover:text-panel-foreground"
           >
             <Store className="size-4" strokeWidth={1.75} /> Voir la boutique
           </Link>
           <button
             type="button"
             onClick={() => signOut()}
-            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink-foreground/70 hover:bg-white/5 hover:text-destructive"
+            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-panel-foreground/70 transition-colors hover:bg-destructive/10 hover:text-destructive"
           >
             <LogOut className="size-4" strokeWidth={1.75} /> Déconnexion
           </button>
@@ -160,34 +202,43 @@ function AdminPage() {
 
       {/* Zone de travail */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-white/10 bg-ink/90 px-4 py-4 backdrop-blur-xl lg:px-8">
+        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-panel-foreground/10 bg-panel/90 px-4 py-4 backdrop-blur-xl lg:px-8">
           <button
             type="button"
             onClick={() => setNavOpen((v) => !v)}
-            className="rounded-lg border border-white/15 p-2 lg:hidden"
+            className="rounded-lg border border-panel-foreground/15 p-2 lg:hidden"
             aria-label="Menu admin"
           >
             <Menu className="size-4" />
           </button>
           <div className="min-w-0">
-            <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-ember">Espace administration</p>
-            <h1 className="display truncate text-2xl font-extrabold tracking-tighter">{current.label}</h1>
+            <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-ember">
+              Espace administration
+            </p>
+            <h1 className="display truncate text-2xl font-extrabold tracking-tighter">
+              {current.label}
+            </h1>
           </div>
           <div className="ml-auto hidden items-center gap-3 sm:flex">
             <span className="rounded-full border border-ember/40 bg-ember/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-ember">
               {role}
             </span>
-            <Link to="/" className="text-sm text-ink-foreground/70 hover:text-ink-foreground lg:hidden">
+            <Link
+              to="/"
+              className="text-sm text-panel-foreground/70 hover:text-panel-foreground lg:hidden"
+            >
               Boutique
             </Link>
           </div>
         </header>
 
         {navOpen && (
-          <div className="border-b border-white/10 bg-ink px-4 py-3 lg:hidden">
+          <div className="border-b border-panel-foreground/10 bg-panel px-4 py-3 lg:hidden">
             {nav}
-            <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3 text-sm">
-              <Link to="/" className="text-ink-foreground/70">Voir la boutique</Link>
+            <div className="mt-3 flex items-center justify-between border-t border-panel-foreground/10 pt-3 text-sm">
+              <Link to="/" className="text-panel-foreground/70">
+                Voir la boutique
+              </Link>
               <button type="button" onClick={() => signOut()} className="text-destructive">
                 Déconnexion
               </button>
@@ -241,35 +292,64 @@ function DashboardPanel() {
   const paid = orders.filter((o) => o.pay_status === "paid").reduce((s, o) => s + o.total, 0);
   const avg = valid.length ? Math.round(revenue / valid.length) : 0;
   const pending = orders.filter((o) => o.status === "pending").length;
+
   const validIds = new Set(valid.map((o) => o.id));
 
+  // Top produits
   const byProduct = new Map<string, { name: string; qty: number; ca: number; image: string | null }>();
   for (const it of items) {
     if (!validIds.has(it.order_id)) continue;
-    const cur = byProduct.get(it.product_name) ?? { name: it.product_name, qty: 0, ca: 0, image: it.image_url };
+    const cur = byProduct.get(it.product_name) ?? {
+      name: it.product_name,
+      qty: 0,
+      ca: 0,
+      image: it.image_url,
+    };
     cur.qty += it.quantity;
     cur.ca += it.quantity * it.unit_price;
     byProduct.set(it.product_name, cur);
   }
   const top = [...byProduct.values()].sort((a, b) => b.qty - a.qty).slice(0, 6);
-  const maxQty = top[0]?.qty ?? 1;
 
-  // 6 derniers mois
-  const months: { label: string; total: number }[] = [];
+  // 12 derniers mois
+  const months: { label: string; total: number; count: number }[] = [];
   const now = new Date();
-  for (let i = 5; i >= 0; i--) {
+  for (let i = 11; i >= 0; i--) {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    const total = valid
-      .filter((o) => {
-        const od = new Date(o.created_at);
-        return od.getFullYear() === d.getFullYear() && od.getMonth() === d.getMonth();
-      })
-      .reduce((s, o) => s + o.total, 0);
-    months.push({ label: d.toLocaleDateString("fr-FR", { month: "short" }), total });
+    const inMonth = valid.filter((o) => {
+      const od = new Date(o.created_at);
+      return od.getFullYear() === d.getFullYear() && od.getMonth() === d.getMonth();
+    });
+    months.push({
+      label: d.toLocaleDateString("fr-FR", { month: "short" }).replace(".", ""),
+      total: inMonth.reduce((s, o) => s + o.total, 0),
+      count: inMonth.length,
+    });
   }
-  const maxMonth = Math.max(1, ...months.map((m) => m.total));
+
+  const lastMonth = months[months.length - 1].total;
+  const prevMonth = months[months.length - 2]?.total ?? 0;
+  const trendPct = prevMonth ? Math.round(((lastMonth - prevMonth) / prevMonth) * 100) : 0;
+  const trendUp = trendPct >= 0;
+
+  // Donut statuts
+  const statusGroups = [
+    { key: "pending", label: "En attente", color: "var(--color-sun)" },
+    { key: "confirmed", label: "Confirmées", color: "var(--color-ember)" },
+    { key: "shipped", label: "Expédiées", color: "var(--color-primary)" },
+    { key: "delivered", label: "Livrées", color: "var(--color-success)" },
+    { key: "cancelled", label: "Annulées", color: "var(--color-destructive)" },
+  ];
+  const donutData = statusGroups
+    .map((g) => ({
+      label: g.label,
+      color: g.color,
+      value: orders.filter((o) => o.status === g.key).length,
+    }))
+    .filter((d) => d.value > 0);
 
   const lowStock = products.filter((p) => p.is_active && p.stock <= 3).slice(0, 6);
+  const outOfStock = products.filter((p) => p.is_active && p.stock === 0).length;
 
   const orderColumns: Column<OrderRow>[] = [
     { header: "N° commande", value: (o) => o.order_number },
@@ -299,105 +379,210 @@ function DashboardPanel() {
   const stamp = new Date().toISOString().slice(0, 10);
 
   return (
-    <div className="space-y-10">
-      <div className="flex flex-wrap gap-2">
-        <ExportButton label="Commandes .csv" onClick={() => downloadCsv(`pmd-commandes-${stamp}`, orders, orderColumns)} />
-        <ExportButton
-          label="Commandes .xls"
-          onClick={() => downloadExcel(`pmd-commandes-${stamp}`, "Commandes", orders, orderColumns)}
+    <div className="space-y-8">
+      {/* Barre d'export */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">
+          Vue d'ensemble de l'activité — {valid.length} commande(s) valide(s) au total
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <ExportButton
+            label="Commandes .csv"
+            onClick={() => downloadCsv(`noor-commandes-${stamp}`, orders, orderColumns)}
+          />
+          <ExportButton
+            label="Commandes .xls"
+            onClick={() =>
+              downloadExcel(`noor-commandes-${stamp}`, "Commandes", orders, orderColumns)
+            }
+          />
+          <ExportButton
+            label="Ventes .csv"
+            onClick={() => downloadCsv(`noor-ventes-${stamp}`, salesRows, salesColumns)}
+          />
+          <ExportButton
+            label="Ventes .xls"
+            onClick={() =>
+              downloadExcel(`noor-ventes-${stamp}`, "Ventes", salesRows, salesColumns)
+            }
+          />
+        </div>
+      </div>
+
+      {/* KPI cards avec tendance */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiCard
+          label="Chiffre d'affaires"
+          value={fcfa(revenue)}
+          hint={`${valid.length} commande(s)`}
+          trend={{ value: trendPct, up: trendUp }}
+          spark={months.map((m) => m.total)}
         />
-        <ExportButton label="Ventes .csv" onClick={() => downloadCsv(`pmd-ventes-${stamp}`, salesRows, salesColumns)} />
-        <ExportButton
-          label="Ventes .xls"
-          onClick={() => downloadExcel(`pmd-ventes-${stamp}`, "Ventes", salesRows, salesColumns)}
+        <KpiCard
+          label="Encaissé"
+          value={fcfa(paid)}
+          hint="paiements confirmés"
+          accent="success"
+          icon={<TrendingUp className="size-4" />}
+        />
+        <KpiCard
+          label="Panier moyen"
+          value={fcfa(avg)}
+          hint="par commande"
+          icon={<ArrowUpRight className="size-4" />}
+        />
+        <KpiCard
+          label="À traiter"
+          value={String(pending)}
+          hint="commandes en attente"
+          accent={pending > 0 ? "warn" : "muted"}
+          icon={<Clock className="size-4" />}
         />
       </div>
 
-      <div className="grid gap-px overflow-hidden rounded-xl bg-ink/10 sm:grid-cols-2 lg:grid-cols-4">
-        <Kpi label="Chiffre d'affaires" value={fcfa(revenue)} hint={`${valid.length} commande(s)`} />
-        <Kpi label="Encaissé" value={fcfa(paid)} hint="paiements confirmés" />
-        <Kpi label="Panier moyen" value={fcfa(avg)} hint="par commande" />
-        <Kpi label="À traiter" value={String(pending)} hint="commandes en attente" />
-      </div>
-
-      <section>
-        <h2 className="font-mono text-[11px] uppercase tracking-[0.25em] text-ember">Revenus — 6 derniers mois</h2>
-        <div className="mt-5 flex h-48 items-end gap-3 border-b border-ink/10 pb-2">
-          {months.map((m) => (
-            <div key={m.label} className="flex flex-1 flex-col items-center gap-2">
-              <span className="font-mono text-[10px] text-muted-foreground">{m.total ? fcfa(m.total) : ""}</span>
-              <div
-                className="w-full rounded-t-md bg-ember/80 transition-all"
-                style={{ height: `${Math.max(2, (m.total / maxMonth) * 100)}%` }}
-              />
-              <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">{m.label}</span>
-            </div>
-          ))}
+      {/* Graphique principal : CA sur 12 mois */}
+      <section className="rounded-2xl border border-border bg-card p-6">
+        <header className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-ember">
+              Revenus — 12 derniers mois
+            </p>
+            <h2 className="display mt-1 text-2xl">Évolution du chiffre d'affaires</h2>
+          </div>
+          <div className="text-right">
+            <p className="display text-3xl">{fcfa(revenue)}</p>
+            <p className="text-xs text-muted-foreground">cumul sur la période</p>
+          </div>
+        </header>
+        <div className="mt-6">
+          <AreaChart
+            data={months.map((m) => ({ label: m.label, value: m.total }))}
+            formatValue={fcfa}
+          />
         </div>
       </section>
 
-      <div className="grid gap-10 lg:grid-cols-2">
-        <section>
-          <h2 className="font-mono text-[11px] uppercase tracking-[0.25em] text-ember">Meilleures ventes</h2>
-          {top.length === 0 ? (
-            <Empty text="Aucune vente pour l'instant." />
-          ) : (
-            <ul className="mt-4 space-y-4">
-              {top.map((t, i) => (
-                <li key={t.name} className="flex items-center gap-3">
-                  <span className="font-mono text-xs text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
-                  <div className="size-10 shrink-0 overflow-hidden rounded-md bg-sand">
-                    {t.image && <img src={t.image} alt="" className="size-full object-cover" />}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{t.name}</p>
-                    <div className="mt-1 h-1.5 w-full rounded-full bg-ink/10">
-                      <div className="h-full rounded-full bg-ink" style={{ width: `${(t.qty / maxQty) * 100}%` }} />
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-mono text-xs font-semibold">{t.qty} vendus</p>
-                    <p className="font-mono text-[10px] text-muted-foreground">{fcfa(t.ca)}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
+      {/* Donut + Top produits */}
+      <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
+        <section className="rounded-2xl border border-border bg-card p-6">
+          <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-ember">
+            Statuts des commandes
+          </p>
+          <h2 className="display mt-1 text-2xl">Répartition</h2>
+          <div className="mt-6">
+            {donutData.length > 0 ? (
+              <DonutChart data={donutData} />
+            ) : (
+              <p className="text-sm text-muted-foreground">Aucune commande enregistrée.</p>
+            )}
+          </div>
         </section>
 
-        <section>
-          <h2 className="font-mono text-[11px] uppercase tracking-[0.25em] text-ember">Stock faible</h2>
-          {lowStock.length === 0 ? (
-            <p className="mt-4 text-sm text-muted-foreground">Tous les stocks sont confortables.</p>
-          ) : (
-            <ul className="mt-4 divide-y divide-ink/10">
-              {lowStock.map((p) => (
-                <li key={p.id} className="flex items-center justify-between py-2.5 text-sm">
-                  <span className="truncate pr-3">{p.name}</span>
-                  <span className={`font-mono text-xs ${p.stock === 0 ? "text-destructive" : "text-muted-foreground"}`}>
-                    {p.stock === 0 ? "rupture" : `${p.stock} restant(s)`}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
+        <section className="rounded-2xl border border-border bg-card p-6">
+          <header className="flex items-end justify-between">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-ember">
+                Meilleures ventes
+              </p>
+              <h2 className="display mt-1 text-2xl">Top produits</h2>
+            </div>
+            <p className="text-xs text-muted-foreground">par quantité vendue</p>
+          </header>
+          <div className="mt-6">
+            {top.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Aucune vente pour l'instant.</p>
+            ) : (
+              <BarList
+                data={top.map((t) => ({
+                  label: t.name,
+                  value: t.qty,
+                  sub: `${fcfa(t.ca)} générés`,
+                  image: t.image,
+                }))}
+                formatValue={(v) => `${v} vendus`}
+              />
+            )}
+          </div>
+        </section>
+      </div>
 
-          <h2 className="mt-10 font-mono text-[11px] uppercase tracking-[0.25em] text-ember">Dernières commandes</h2>
-          <ul className="mt-4 divide-y divide-ink/10">
-            {orders.slice(0, 5).map((o) => (
-              <li key={o.id} className="flex items-center justify-between py-2.5 text-sm">
-                <span className="font-mono text-xs">{o.order_number}</span>
-                <span className="text-xs text-muted-foreground">{dateFr(o.created_at)}</span>
-                <span className="font-semibold">{fcfa(o.total)}</span>
-              </li>
-            ))}
-          </ul>
-          {orders.length === 0 && <p className="mt-2 text-sm text-muted-foreground">Aucune commande.</p>}
+      {/* Stock faible + dernières commandes */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section className="rounded-2xl border border-border bg-card p-6">
+          <header className="flex items-center justify-between">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-ember">
+                Alerte stock
+              </p>
+              <h2 className="display mt-1 text-2xl">Stock faible</h2>
+            </div>
+            {outOfStock > 0 && (
+              <span className="flex items-center gap-1.5 rounded-full bg-destructive/10 px-3 py-1 text-xs font-semibold text-destructive">
+                <PackageX className="size-3.5" strokeWidth={2} />
+                {outOfStock} en rupture
+              </span>
+            )}
+          </header>
+          <div className="mt-6">
+            {lowStock.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Tous les stocks sont confortables.</p>
+            ) : (
+              <ul className="divide-y divide-border">
+                {lowStock.map((p) => (
+                  <li key={p.id} className="flex items-center justify-between py-3 text-sm">
+                    <span className="truncate pr-3">{p.name}</span>
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-widest ${
+                        p.stock === 0
+                          ? "bg-destructive/10 text-destructive"
+                          : "bg-ember/10 text-ember"
+                      }`}
+                    >
+                      {p.stock === 0 ? "rupture" : `${p.stock} restant(s)`}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+
+        <section className="rounded-2xl border border-border bg-card p-6">
+          <header className="flex items-center justify-between">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-ember">
+                Activité récente
+              </p>
+              <h2 className="display mt-1 text-2xl">Dernières commandes</h2>
+            </div>
+          </header>
+          <div className="mt-6">
+            {orders.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Aucune commande.</p>
+            ) : (
+              <ul className="divide-y divide-border">
+                {orders.slice(0, 5).map((o) => (
+                  <li key={o.id} className="flex items-center justify-between py-3 text-sm">
+                    <div className="min-w-0">
+                      <p className="font-mono text-xs font-semibold">{o.order_number}</p>
+                      <p className="truncate text-xs text-muted-foreground">{o.customer_name}</p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <p className="font-semibold">{fcfa(o.total)}</p>
+                      <p className="text-[10px] text-muted-foreground">{dateFr(o.created_at)}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </section>
       </div>
     </div>
   );
 }
+
+/* ---------- Export button ---------- */
 
 function ExportButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
@@ -411,10 +596,74 @@ function ExportButton({ label, onClick }: { label: string; onClick: () => void }
   );
 }
 
+/* ---------- KpiCard (nouveau, avec tendance + sparkline) ---------- */
+
+function KpiCard({
+  label,
+  value,
+  hint,
+  trend,
+  spark,
+  accent = "default",
+  icon,
+}: {
+  label: string;
+  value: string;
+  hint?: string;
+  trend?: { value: number; up: boolean };
+  spark?: number[];
+  accent?: "default" | "success" | "warn" | "muted";
+  icon?: React.ReactNode;
+}) {
+  const accentColor =
+    accent === "success"
+      ? "text-success"
+      : accent === "warn"
+        ? "text-sun"
+        : accent === "muted"
+          ? "text-muted-foreground"
+          : "text-ember";
+
+  return (
+    <div className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
+      <div className="flex items-start justify-between gap-2">
+        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+          {label}
+        </p>
+        {icon && <span className={accentColor}>{icon}</span>}
+      </div>
+      <p className="display mt-2 text-3xl font-extrabold tracking-tight">{value}</p>
+      <div className="mt-2 flex items-end justify-between gap-2">
+        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+        {trend && (
+          <span
+            className={`flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold ${
+              trend.up ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"
+            }`}
+          >
+            {trend.up ? <TrendingUp className="size-3" /> : <TrendingDown className="size-3" />}
+            {trend.up ? "+" : ""}
+            {trend.value}%
+          </span>
+        )}
+      </div>
+      {spark && spark.length > 1 && (
+        <div className="mt-3 -mb-1 opacity-60 transition-opacity group-hover:opacity-100">
+          <Sparkline values={spark} width={180} height={28} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------- Kpi (ancien, utilisé par UsersPanel) ---------- */
+
 function Kpi({ label, value, hint }: { label: string; value: string; hint: string }) {
   return (
     <div className="bg-card p-5">
-      <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{label}</p>
+      <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+        {label}
+      </p>
       <p className="display mt-2 text-3xl font-extrabold tracking-tighter">{value}</p>
       <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
     </div>
@@ -444,7 +693,10 @@ function OrdersPanel() {
 
   const update = async (id: string, patch: Record<string, string>) => {
     const { error } = await ordersTable().update(patch).eq("id", id);
-    if (error) { toast.error("Mise à jour impossible", { description: frMessage(error) }); return; }
+    if (error) {
+      toast.error("Mise à jour impossible", { description: frMessage(error) });
+      return;
+    }
     toast.success("Commande mise à jour");
     qc.invalidateQueries({ queryKey: ["admin", "orders"] });
   };
@@ -458,41 +710,59 @@ function OrdersPanel() {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <p className="font-mono text-sm font-bold">{o.order_number}</p>
-              <p className="text-xs text-muted-foreground">{dateFr(o.created_at)} · {paymentLabel(o.method)}</p>
-              <p className="mt-2 text-sm font-semibold">{o.customer_name} — {o.phone}</p>
-              <p className="text-xs text-muted-foreground">{o.address} · {o.zone_label}</p>
+              <p className="text-xs text-muted-foreground">
+                {dateFr(o.created_at)} · {paymentLabel(o.method)}
+              </p>
+              <p className="mt-2 text-sm font-semibold">
+                {o.customer_name} — {o.phone}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {o.address} · {o.zone_label}
+              </p>
             </div>
             <p className="display text-2xl font-extrabold">{fcfa(o.total)}</p>
           </div>
 
           <ul className="mt-3 border-t-2 border-ink/5 pt-3 text-sm text-muted-foreground">
-            {items.filter((i) => i.order_id === o.id).map((i) => (
-              <li key={i.id}>{i.quantity} × {i.product_name}</li>
-            ))}
+            {items
+              .filter((i) => i.order_id === o.id)
+              .map((i) => (
+                <li key={i.id}>
+                  {i.quantity} × {i.product_name}
+                </li>
+              ))}
           </ul>
 
           <div className="mt-4 flex flex-wrap gap-3">
             <label className="text-xs">
-              <span className="font-mono uppercase tracking-widest text-muted-foreground">Statut</span>
+              <span className="font-mono uppercase tracking-widest text-muted-foreground">
+                Statut
+              </span>
               <select
                 value={o.status}
                 onChange={(e) => update(o.id, { status: e.target.value })}
                 className="mt-1 block rounded-lg border-2 border-ink/15 bg-card px-3 py-1.5 text-sm"
               >
                 {Object.entries(ORDER_STATUS).map(([k, v]) => (
-                  <option key={k} value={k}>{v}</option>
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
                 ))}
               </select>
             </label>
             <label className="text-xs">
-              <span className="font-mono uppercase tracking-widest text-muted-foreground">Paiement</span>
+              <span className="font-mono uppercase tracking-widest text-muted-foreground">
+                Paiement
+              </span>
               <select
                 value={o.pay_status}
                 onChange={(e) => update(o.id, { pay_status: e.target.value })}
                 className="mt-1 block rounded-lg border-2 border-ink/15 bg-card px-3 py-1.5 text-sm"
               >
                 {Object.entries(PAY_STATUS).map(([k, v]) => (
-                  <option key={k} value={k}>{v}</option>
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
                 ))}
               </select>
             </label>
@@ -526,8 +796,14 @@ function ProductsPanel() {
     queryKey: ["admin", "products"],
     queryFn: () => fetchProducts({ includeInactive: true, limit: 200 }),
   });
-  const { data: categories = [] } = useQuery({ queryKey: ["categories"], queryFn: fetchCategories });
-  const { data: restricted = [] } = useQuery({ queryKey: ["restricted-terms"], queryFn: fetchRestrictedTerms });
+  const { data: categories = [] } = useQuery({
+    queryKey: ["categories"],
+    queryFn: fetchCategories,
+  });
+  const { data: restricted = [] } = useQuery({
+    queryKey: ["restricted-terms"],
+    queryFn: fetchRestrictedTerms,
+  });
 
   const [form, setForm] = useState({ ...emptyProduct });
   const [attrs, setAttrs] = useState<Record<string, string>>({});
@@ -553,14 +829,22 @@ function ProductsPanel() {
     }
     const payload = {
       name: form.name,
-      slug: form.slug || form.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+      slug:
+        form.slug ||
+        form.name
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, ""),
       description: form.description,
       price: Number(form.price),
       compare_price: Number(form.compare_price) || null,
       stock: Number(form.stock),
       category_id: form.category_id || null,
       brand: form.brand || null,
-      images: form.images.split(/[\n,]/).map((s) => s.trim()).filter(Boolean),
+      images: form.images
+        .split(/[\n,]/)
+        .map((s) => s.trim())
+        .filter(Boolean),
       delivery_estimate: form.delivery_estimate,
       is_featured: form.is_featured,
       is_active: form.is_active,
@@ -569,7 +853,10 @@ function ProductsPanel() {
     const { error } = editing
       ? await productsTable().update(payload).eq("id", editing)
       : await productsTable().insert(payload);
-    if (error) { toast.error("Enregistrement impossible", { description: frMessage(error) }); return; }
+    if (error) {
+      toast.error("Enregistrement impossible", { description: frMessage(error) });
+      return;
+    }
     toast.success(editing ? "Produit mis à jour" : "Produit créé");
     reset();
     qc.invalidateQueries({ queryKey: ["admin", "products"] });
@@ -598,7 +885,10 @@ function ProductsPanel() {
 
   const remove = async (id: string) => {
     const { error } = await productsTable().delete().eq("id", id);
-    if (error) { toast.error("Suppression impossible", { description: frMessage(error) }); return; }
+    if (error) {
+      toast.error("Suppression impossible", { description: frMessage(error) });
+      return;
+    }
     toast.success("Produit supprimé");
     qc.invalidateQueries({ queryKey: ["admin", "products"] });
     qc.invalidateQueries({ queryKey: ["products"] });
@@ -613,7 +903,9 @@ function ProductsPanel() {
         <Text label="Nom" value={form.name} onChange={(v) => setForm({ ...form, name: v })} required />
         <Text label="Slug (auto si vide)" value={form.slug} onChange={(v) => setForm({ ...form, slug: v })} />
         <label className="block">
-          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Catégorie</span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+            Catégorie
+          </span>
           <select
             value={form.category_id}
             onChange={(e) => setForm({ ...form, category_id: e.target.value })}
@@ -621,17 +913,41 @@ function ProductsPanel() {
           >
             <option value="">—</option>
             {categories.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
             ))}
           </select>
         </label>
         <Text label="Marque" value={form.brand} onChange={(v) => setForm({ ...form, brand: v })} />
-        <Text label="Prix (FCFA)" type="number" value={String(form.price)} onChange={(v) => setForm({ ...form, price: Number(v) })} required />
-        <Text label="Prix barré" type="number" value={String(form.compare_price)} onChange={(v) => setForm({ ...form, compare_price: Number(v) })} />
-        <Text label="Stock" type="number" value={String(form.stock)} onChange={(v) => setForm({ ...form, stock: Number(v) })} />
-        <Text label="Délai de livraison" value={form.delivery_estimate} onChange={(v) => setForm({ ...form, delivery_estimate: v })} />
+        <Text
+          label="Prix (FCFA)"
+          type="number"
+          value={String(form.price)}
+          onChange={(v) => setForm({ ...form, price: Number(v) })}
+          required
+        />
+        <Text
+          label="Prix barré"
+          type="number"
+          value={String(form.compare_price)}
+          onChange={(v) => setForm({ ...form, compare_price: Number(v) })}
+        />
+        <Text
+          label="Stock"
+          type="number"
+          value={String(form.stock)}
+          onChange={(v) => setForm({ ...form, stock: Number(v) })}
+        />
+        <Text
+          label="Délai de livraison"
+          value={form.delivery_estimate}
+          onChange={(v) => setForm({ ...form, delivery_estimate: v })}
+        />
         <label className="block">
-          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Description</span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+            Description
+          </span>
           <textarea
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -644,7 +960,9 @@ function ProductsPanel() {
         {(audit.blocked.length > 0 || audit.warned.length > 0) && (
           <div
             className={`flex gap-2 rounded-lg border-2 p-3 text-xs ${
-              audit.blocked.length ? "border-destructive/40 bg-destructive/5" : "border-ember/40 bg-ember/5"
+              audit.blocked.length
+                ? "border-destructive/40 bg-destructive/5"
+                : "border-ember/40 bg-ember/5"
             }`}
           >
             <ShieldAlert className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />
@@ -663,7 +981,6 @@ function ProductsPanel() {
           </div>
         )}
 
-
         {schema.length > 0 && (
           <div className="space-y-2 rounded-lg bg-secondary p-3">
             <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
@@ -679,7 +996,11 @@ function ProductsPanel() {
                     className="mt-1 w-full rounded-lg border-2 border-ink/15 bg-card px-3 py-1.5 text-sm"
                   >
                     <option value="">—</option>
-                    {f.options.map((o) => <option key={o} value={o}>{o}</option>)}
+                    {f.options.map((o) => (
+                      <option key={o} value={o}>
+                        {o}
+                      </option>
+                    ))}
                   </select>
                 ) : (
                   <input
@@ -695,11 +1016,19 @@ function ProductsPanel() {
 
         <div className="flex gap-4 text-sm">
           <label className="flex items-center gap-2">
-            <input type="checkbox" checked={form.is_featured} onChange={(e) => setForm({ ...form, is_featured: e.target.checked })} />
+            <input
+              type="checkbox"
+              checked={form.is_featured}
+              onChange={(e) => setForm({ ...form, is_featured: e.target.checked })}
+            />
             Coup de cœur
           </label>
           <label className="flex items-center gap-2">
-            <input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} />
+            <input
+              type="checkbox"
+              checked={form.is_active}
+              onChange={(e) => setForm({ ...form, is_active: e.target.checked })}
+            />
             Actif
           </label>
         </div>
@@ -713,7 +1042,11 @@ function ProductsPanel() {
             {editing ? "Enregistrer" : "Créer"}
           </button>
           {editing && (
-            <button type="button" onClick={reset} className="rounded-full border-2 border-ink/15 px-4 text-sm font-semibold">
+            <button
+              type="button"
+              onClick={reset}
+              className="rounded-full border-2 border-ink/15 px-4 text-sm font-semibold"
+            >
               Annuler
             </button>
           )}
@@ -722,9 +1055,14 @@ function ProductsPanel() {
 
       <ul className="space-y-2">
         {products.map((p) => (
-          <li key={p.id} className="flex items-center gap-3 rounded-xl border-2 border-ink/10 bg-card p-3">
+          <li
+            key={p.id}
+            className="flex items-center gap-3 rounded-xl border-2 border-ink/10 bg-card p-3"
+          >
             <div className="size-14 shrink-0 overflow-hidden rounded-lg bg-sand">
-              {p.images?.[0] && <img src={p.images[0]} alt="" className="size-full object-cover" />}
+              {p.images?.[0] && (
+                <img src={p.images[0]} alt="" className="size-full object-cover" />
+              )}
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold">{p.name}</p>
@@ -732,8 +1070,20 @@ function ProductsPanel() {
                 {fcfa(p.price)} · stock {p.stock} {p.is_active ? "" : "· inactif"}
               </p>
             </div>
-            <button type="button" onClick={() => edit(p)} className="text-sm font-semibold text-ember">Éditer</button>
-            <button type="button" onClick={() => remove(p.id)} className="text-sm text-muted-foreground hover:text-destructive">Suppr.</button>
+            <button
+              type="button"
+              onClick={() => edit(p)}
+              className="text-sm font-semibold text-ember"
+            >
+              Éditer
+            </button>
+            <button
+              type="button"
+              onClick={() => remove(p.id)}
+              className="text-sm text-muted-foreground hover:text-destructive"
+            >
+              Suppr.
+            </button>
           </li>
         ))}
       </ul>
@@ -745,7 +1095,10 @@ function ProductsPanel() {
 
 function CategoriesPanel() {
   const qc = useQueryClient();
-  const { data: categories = [] } = useQuery({ queryKey: ["categories"], queryFn: fetchCategories });
+  const { data: categories = [] } = useQuery({
+    queryKey: ["categories"],
+    queryFn: fetchCategories,
+  });
   const [form, setForm] = useState({
     name: "",
     slug: "",
@@ -759,7 +1112,15 @@ function CategoriesPanel() {
   const [editing, setEditing] = useState<string | null>(null);
 
   const reset = () => {
-    setForm({ name: "", slug: "", description: "", icon: "package", parent_id: "", sort_order: 0, is_active: true });
+    setForm({
+      name: "",
+      slug: "",
+      description: "",
+      icon: "package",
+      parent_id: "",
+      sort_order: 0,
+      is_active: true,
+    });
     setFields([]);
     setEditing(null);
   };
@@ -768,7 +1129,12 @@ function CategoriesPanel() {
     e.preventDefault();
     const payload = {
       name: form.name,
-      slug: form.slug || form.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+      slug:
+        form.slug ||
+        form.name
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, ""),
       description: form.description,
       icon: form.icon,
       parent_id: form.parent_id || null,
@@ -779,7 +1145,10 @@ function CategoriesPanel() {
     const { error } = editing
       ? await categoriesTable().update(payload).eq("id", editing)
       : await categoriesTable().insert(payload);
-    if (error) { toast.error("Enregistrement impossible", { description: frMessage(error) }); return; }
+    if (error) {
+      toast.error("Enregistrement impossible", { description: frMessage(error) });
+      return;
+    }
     toast.success(editing ? "Catégorie mise à jour" : "Catégorie créée");
     reset();
     qc.invalidateQueries({ queryKey: ["categories"] });
@@ -802,7 +1171,10 @@ function CategoriesPanel() {
 
   const remove = async (id: string) => {
     const { error } = await categoriesTable().delete().eq("id", id);
-    if (error) { toast.error("Suppression impossible", { description: frMessage(error) }); return; }
+    if (error) {
+      toast.error("Suppression impossible", { description: frMessage(error) });
+      return;
+    }
     toast.success("Catégorie supprimée");
     qc.invalidateQueries({ queryKey: ["categories"] });
   };
@@ -814,34 +1186,59 @@ function CategoriesPanel() {
           {editing ? "Modifier la catégorie" : "Nouvelle catégorie"}
         </h2>
         <Text label="Nom" value={form.name} onChange={(v) => setForm({ ...form, name: v })} required />
-        <Text label="Slug (auto si vide)" value={form.slug} onChange={(v) => setForm({ ...form, slug: v })} />
-        <Text label="Description" value={form.description} onChange={(v) => setForm({ ...form, description: v })} />
+        <Text
+          label="Slug (auto si vide)"
+          value={form.slug}
+          onChange={(v) => setForm({ ...form, slug: v })}
+        />
+        <Text
+          label="Description"
+          value={form.description}
+          onChange={(v) => setForm({ ...form, description: v })}
+        />
         <label className="block">
-          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Icône</span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+            Icône
+          </span>
           <select
             value={form.icon}
             onChange={(e) => setForm({ ...form, icon: e.target.value })}
             className="mt-1 w-full rounded-lg border-2 border-ink/15 bg-card px-3 py-2 text-sm"
           >
-            {["package", "shirt", "smartphone", "sofa", "sparkles", "apple", "headphones", "footprints"].map((i) => (
-              <option key={i} value={i}>{i}</option>
-            ))}
+            {["package", "shirt", "smartphone", "sofa", "sparkles", "apple", "headphones", "footprints"].map(
+              (i) => (
+                <option key={i} value={i}>
+                  {i}
+                </option>
+              ),
+            )}
           </select>
         </label>
         <label className="block">
-          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Catégorie parente</span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+            Catégorie parente
+          </span>
           <select
             value={form.parent_id}
             onChange={(e) => setForm({ ...form, parent_id: e.target.value })}
             className="mt-1 w-full rounded-lg border-2 border-ink/15 bg-card px-3 py-2 text-sm"
           >
             <option value="">Aucune (racine)</option>
-            {categories.filter((c) => c.id !== editing).map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
+            {categories
+              .filter((c) => c.id !== editing)
+              .map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
           </select>
         </label>
-        <Text label="Ordre" type="number" value={String(form.sort_order)} onChange={(v) => setForm({ ...form, sort_order: Number(v) })} />
+        <Text
+          label="Ordre"
+          type="number"
+          value={String(form.sort_order)}
+          onChange={(v) => setForm({ ...form, sort_order: Number(v) })}
+        />
 
         <div className="space-y-2 rounded-lg bg-secondary p-3">
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
@@ -853,13 +1250,21 @@ function CategoriesPanel() {
                 <input
                   placeholder="clé (ex: taille)"
                   value={f.key}
-                  onChange={(e) => setFields(fields.map((x, j) => (j === i ? { ...x, key: e.target.value } : x)))}
+                  onChange={(e) =>
+                    setFields(
+                      fields.map((x, j) => (j === i ? { ...x, key: e.target.value } : x)),
+                    )
+                  }
                   className="w-full rounded border-2 border-ink/10 px-2 py-1 text-xs"
                 />
                 <input
                   placeholder="Libellé"
                   value={f.label}
-                  onChange={(e) => setFields(fields.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))}
+                  onChange={(e) =>
+                    setFields(
+                      fields.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)),
+                    )
+                  }
                   className="w-full rounded border-2 border-ink/10 px-2 py-1 text-xs"
                 />
               </div>
@@ -869,13 +1274,25 @@ function CategoriesPanel() {
                 onChange={(e) =>
                   setFields(
                     fields.map((x, j) =>
-                      j === i ? { ...x, options: e.target.value.split(",").map((s) => s.trim()).filter(Boolean) } : x,
+                      j === i
+                        ? {
+                            ...x,
+                            options: e.target.value
+                              .split(",")
+                              .map((s) => s.trim())
+                              .filter(Boolean),
+                          }
+                        : x,
                     ),
                   )
                 }
                 className="w-full rounded border-2 border-ink/10 px-2 py-1 text-xs"
               />
-              <button type="button" onClick={() => setFields(fields.filter((_, j) => j !== i))} className="text-[11px] text-destructive">
+              <button
+                type="button"
+                onClick={() => setFields(fields.filter((_, j) => j !== i))}
+                className="text-[11px] text-destructive"
+              >
                 Retirer
               </button>
             </div>
@@ -890,16 +1307,27 @@ function CategoriesPanel() {
         </div>
 
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} />
+          <input
+            type="checkbox"
+            checked={form.is_active}
+            onChange={(e) => setForm({ ...form, is_active: e.target.checked })}
+          />
           Active
         </label>
 
         <div className="flex gap-2 pt-2">
-          <button type="submit" className="flex-1 rounded-full bg-ink py-2.5 font-semibold text-ink-foreground">
+          <button
+            type="submit"
+            className="flex-1 rounded-full bg-ink py-2.5 font-semibold text-ink-foreground"
+          >
             {editing ? "Enregistrer" : "Créer"}
           </button>
           {editing && (
-            <button type="button" onClick={reset} className="rounded-full border-2 border-ink/15 px-4 text-sm font-semibold">
+            <button
+              type="button"
+              onClick={reset}
+              className="rounded-full border-2 border-ink/15 px-4 text-sm font-semibold"
+            >
               Annuler
             </button>
           )}
@@ -908,17 +1336,34 @@ function CategoriesPanel() {
 
       <ul className="space-y-2">
         {categories.map((c) => (
-          <li key={c.id} className="flex items-center gap-3 rounded-xl border-2 border-ink/10 bg-card p-3">
+          <li
+            key={c.id}
+            className="flex items-center gap-3 rounded-xl border-2 border-ink/10 bg-card p-3"
+          >
             <div className="min-w-0 flex-1">
               <p className="font-semibold">
-                {c.parent_id ? "↳ " : ""}{c.name}
+                {c.parent_id ? "↳ " : ""}
+                {c.name}
               </p>
               <p className="font-mono text-xs text-muted-foreground">
-                /{c.slug} · {(c.attribute_schema ?? []).length} critère(s){c.is_active ? "" : " · inactive"}
+                /{c.slug} · {(c.attribute_schema ?? []).length} critère(s)
+                {c.is_active ? "" : " · inactive"}
               </p>
             </div>
-            <button type="button" onClick={() => edit(c)} className="text-sm font-semibold text-ember">Éditer</button>
-            <button type="button" onClick={() => remove(c.id)} className="text-sm text-muted-foreground hover:text-destructive">Suppr.</button>
+            <button
+              type="button"
+              onClick={() => edit(c)}
+              className="text-sm font-semibold text-ember"
+            >
+              Éditer
+            </button>
+            <button
+              type="button"
+              onClick={() => remove(c.id)}
+              className="text-sm text-muted-foreground hover:text-destructive"
+            >
+              Suppr.
+            </button>
           </li>
         ))}
       </ul>
@@ -936,7 +1381,10 @@ function ZonesPanel() {
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
     const { error } = await zonesTable().insert({ ...form, fee: Number(form.fee), is_active: true });
-    if (error) { toast.error("Création impossible", { description: frMessage(error) }); return; }
+    if (error) {
+      toast.error("Création impossible", { description: frMessage(error) });
+      return;
+    }
     toast.success("Zone ajoutée");
     setForm({ name: "", region: "", fee: 0, delay_label: "" });
     qc.invalidateQueries({ queryKey: ["zones"] });
@@ -944,33 +1392,66 @@ function ZonesPanel() {
 
   const update = async (id: string, patch: Record<string, unknown>) => {
     const { error } = await zonesTable().update(patch).eq("id", id);
-    if (error) { toast.error("Mise à jour impossible", { description: frMessage(error) }); return; }
+    if (error) {
+      toast.error("Mise à jour impossible", { description: frMessage(error) });
+      return;
+    }
     qc.invalidateQueries({ queryKey: ["zones"] });
   };
 
   const remove = async (id: string) => {
     const { error } = await zonesTable().delete().eq("id", id);
-    if (error) { toast.error("Suppression impossible", { description: frMessage(error) }); return; }
+    if (error) {
+      toast.error("Suppression impossible", { description: frMessage(error) });
+      return;
+    }
     qc.invalidateQueries({ queryKey: ["zones"] });
   };
 
   return (
     <div className="grid gap-8 lg:grid-cols-[360px_1fr]">
       <form onSubmit={create} className="h-fit space-y-3 rounded-xl border-2 border-ink bg-card p-5">
-        <h2 className="font-mono text-[11px] uppercase tracking-[0.25em] text-ember">Nouvelle zone</h2>
+        <h2 className="font-mono text-[11px] uppercase tracking-[0.25em] text-ember">
+          Nouvelle zone
+        </h2>
         <Text label="Nom" value={form.name} onChange={(v) => setForm({ ...form, name: v })} required />
-        <Text label="Région" value={form.region} onChange={(v) => setForm({ ...form, region: v })} required />
-        <Text label="Frais (FCFA)" type="number" value={String(form.fee)} onChange={(v) => setForm({ ...form, fee: Number(v) })} />
-        <Text label="Délai" value={form.delay_label} onChange={(v) => setForm({ ...form, delay_label: v })} placeholder="24-48h" />
-        <button type="submit" className="w-full rounded-full bg-ink py-2.5 font-semibold text-ink-foreground">Ajouter</button>
+        <Text
+          label="Région"
+          value={form.region}
+          onChange={(v) => setForm({ ...form, region: v })}
+          required
+        />
+        <Text
+          label="Frais (FCFA)"
+          type="number"
+          value={String(form.fee)}
+          onChange={(v) => setForm({ ...form, fee: Number(v) })}
+        />
+        <Text
+          label="Délai"
+          value={form.delay_label}
+          onChange={(v) => setForm({ ...form, delay_label: v })}
+          placeholder="24-48h"
+        />
+        <button
+          type="submit"
+          className="w-full rounded-full bg-ink py-2.5 font-semibold text-ink-foreground"
+        >
+          Ajouter
+        </button>
       </form>
 
       <ul className="space-y-2">
         {zones.map((z) => (
-          <li key={z.id} className="flex flex-wrap items-center gap-3 rounded-xl border-2 border-ink/10 bg-card p-3">
+          <li
+            key={z.id}
+            className="flex flex-wrap items-center gap-3 rounded-xl border-2 border-ink/10 bg-card p-3"
+          >
             <div className="min-w-0 flex-1">
               <p className="font-semibold">{z.name}</p>
-              <p className="font-mono text-xs text-muted-foreground">{z.region} · {z.delay_label}</p>
+              <p className="font-mono text-xs text-muted-foreground">
+                {z.region} · {z.delay_label}
+              </p>
             </div>
             <input
               type="number"
@@ -979,7 +1460,13 @@ function ZonesPanel() {
               aria-label={`Frais ${z.name}`}
               className="w-28 rounded-lg border-2 border-ink/15 px-2 py-1 text-sm"
             />
-            <button type="button" onClick={() => remove(z.id)} className="text-sm text-muted-foreground hover:text-destructive">Suppr.</button>
+            <button
+              type="button"
+              onClick={() => remove(z.id)}
+              className="text-sm text-muted-foreground hover:text-destructive"
+            >
+              Suppr.
+            </button>
           </li>
         ))}
       </ul>
@@ -991,7 +1478,10 @@ function ZonesPanel() {
 
 function ImagesField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const [busy, setBusy] = useState(false);
-  const urls = value.split(/[\n,]/).map((s) => s.trim()).filter(Boolean);
+  const urls = value
+    .split(/[\n,]/)
+    .map((s) => s.trim())
+    .filter(Boolean);
 
   const setUrls = (list: string[]) => onChange(list.join("\n"));
 
@@ -1002,7 +1492,7 @@ function ImagesField({ value, onChange }: { value: string; onChange: (v: string)
       const added: string[] = [];
       for (const file of Array.from(files)) {
         const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-        const path = `${crypto.randomUUID()}.${ext}`;
+        const path = `${`${Date.now()}-${Math.random().toString(36).slice(2, 10)}`}.${ext}`;
         const { error } = await supabase.storage.from("product-images").upload(path, file, {
           cacheControl: "31536000",
           upsert: false,
@@ -1025,7 +1515,9 @@ function ImagesField({ value, onChange }: { value: string; onChange: (v: string)
 
   return (
     <div className="space-y-2">
-      <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Images du produit</span>
+      <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+        Images du produit
+      </span>
 
       <div className="flex gap-2">
         <label
@@ -1059,7 +1551,10 @@ function ImagesField({ value, onChange }: { value: string; onChange: (v: string)
       {urls.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {urls.map((u, i) => (
-            <div key={`${u}-${i}`} className="relative size-16 overflow-hidden rounded-lg border border-ink/10 bg-sand">
+            <div
+              key={`${u}-${i}`}
+              className="relative size-16 overflow-hidden rounded-lg border border-ink/10 bg-sand"
+            >
               <img src={u} alt="" className="size-full object-cover" />
               <button
                 type="button"
@@ -1080,7 +1575,11 @@ function ImagesField({ value, onChange }: { value: string; onChange: (v: string)
 /* ---------- utils ---------- */
 
 function Empty({ text }: { text: string }) {
-  return <p className="rounded-xl border-2 border-dashed border-ink/15 p-12 text-center text-muted-foreground">{text}</p>;
+  return (
+    <p className="rounded-xl border-2 border-dashed border-ink/15 p-12 text-center text-muted-foreground">
+      {text}
+    </p>
+  );
 }
 
 function Text({
@@ -1100,7 +1599,9 @@ function Text({
 }) {
   return (
     <label className="block">
-      <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{label}</span>
+      <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+        {label}
+      </span>
       <input
         type={type}
         value={value}
@@ -1123,7 +1624,13 @@ const ROLE_LABELS: Record<string, string> = {
 };
 const ROLE_ORDER = ["admin", "manager", "support", "customer"] as const;
 
-type ProfileRow = { id: string; full_name: string | null; phone: string | null; email: string | null; created_at: string };
+type ProfileRow = {
+  id: string;
+  full_name: string | null;
+  phone: string | null;
+  email: string | null;
+  created_at: string;
+};
 type RoleRow = { id: string; user_id: string; role: string };
 
 function UsersPanel() {
@@ -1163,7 +1670,9 @@ function UsersPanel() {
 
   const toggle = async (userId: string, role: string, has: boolean) => {
     if (userId === user?.id && role === "admin" && has) {
-      toast.error("Action impossible", { description: "Vous ne pouvez pas retirer votre propre rôle administrateur." });
+      toast.error("Action impossible", {
+        description: "Vous ne pouvez pas retirer votre propre rôle administrateur.",
+      });
       return;
     }
     const { error } = has
@@ -1249,9 +1758,16 @@ function BillingPanel() {
   const qc = useQueryClient();
   const { isAdmin } = useAuth();
   const { data: company } = useQuery({ queryKey: ["company-settings"], queryFn: fetchCompanySettings });
-  const { data: terms = [] } = useQuery({ queryKey: ["restricted-terms"], queryFn: fetchRestrictedTerms });
+  const { data: terms = [] } = useQuery({
+    queryKey: ["restricted-terms"],
+    queryFn: fetchRestrictedTerms,
+  });
   const [draft, setDraft] = useState<CompanySettings | null>(null);
-  const [term, setTerm] = useState({ term: "", reason: "", level: "interdit" as RestrictedTerm["level"] });
+  const [term, setTerm] = useState({
+    term: "",
+    reason: "",
+    level: "interdit" as RestrictedTerm["level"],
+  });
 
   const c = draft ?? company;
   if (!c) return <Empty text="Chargement des réglages…" />;
@@ -1261,8 +1777,7 @@ function BillingPanel() {
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     const { id, ...values } = c;
-    const { error } = id
-      ? await companyTable().update(values).eq("id", id)
+    const { error } = id      ? await companyTable().update(values).eq("id", id)
       : await companyTable().insert(values);
     if (error) {
       toast.error("Enregistrement impossible", { description: frMessage(error) });
@@ -1299,15 +1814,35 @@ function BillingPanel() {
   return (
     <div className="grid gap-8 lg:grid-cols-[380px_1fr]">
       <form onSubmit={save} className="h-fit space-y-3 rounded-xl border-2 border-ink bg-card p-5">
-        <h2 className="font-mono text-[11px] uppercase tracking-[0.25em] text-ember">Informations légales</h2>
-        <Text label="Raison sociale" value={c.legal_name} onChange={(v) => patch({ legal_name: v })} required />
-        <Text label="NINEA" value={c.ninea} onChange={(v) => patch({ ninea: v })} placeholder="0000000 2A2" />
-        <Text label="Registre de commerce (RC)" value={c.rccm} onChange={(v) => patch({ rccm: v })} />
+        <h2 className="font-mono text-[11px] uppercase tracking-[0.25em] text-ember">
+          Informations légales
+        </h2>
+        <Text
+          label="Raison sociale"
+          value={c.legal_name}
+          onChange={(v) => patch({ legal_name: v })}
+          required
+        />
+        <Text
+          label="NINEA"
+          value={c.ninea}
+          onChange={(v) => patch({ ninea: v })}
+          placeholder="0000000 2A2"
+        />
+        <Text
+          label="Registre de commerce (RC)"
+          value={c.rccm}
+          onChange={(v) => patch({ rccm: v })}
+        />
         <Text label="Adresse" value={c.address} onChange={(v) => patch({ address: v })} />
         <Text label="Téléphone" value={c.phone} onChange={(v) => patch({ phone: v })} />
         <Text label="E-mail" value={c.email} onChange={(v) => patch({ email: v })} />
         <Text label="Site web" value={c.website} onChange={(v) => patch({ website: v })} />
-        <Text label="Préfixe de facture" value={c.invoice_prefix} onChange={(v) => patch({ invoice_prefix: v })} />
+        <Text
+          label="Préfixe de facture"
+          value={c.invoice_prefix}
+          onChange={(v) => patch({ invoice_prefix: v })}
+        />
         <Text
           label="Taux de TVA (%)"
           type="number"
@@ -1315,7 +1850,11 @@ function BillingPanel() {
           onChange={(v) => patch({ vat_rate: Number(v) })}
         />
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={c.vat_enabled} onChange={(e) => patch({ vat_enabled: e.target.checked })} />
+          <input
+            type="checkbox"
+            checked={c.vat_enabled}
+            onChange={(e) => patch({ vat_enabled: e.target.checked })}
+          />
           Appliquer la TVA sur les factures
         </label>
         <label className="flex items-center gap-2 text-sm">
@@ -1327,7 +1866,9 @@ function BillingPanel() {
           Les prix affichés sont TTC
         </label>
         <label className="block">
-          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Mention de bas de facture</span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+            Mention de bas de facture
+          </span>
           <textarea
             value={c.footer_note}
             onChange={(e) => patch({ footer_note: e.target.value })}
@@ -1337,7 +1878,9 @@ function BillingPanel() {
         </label>
 
         <div className="rounded-lg bg-secondary p-3 text-xs">
-          <p className="font-mono uppercase tracking-[0.2em] text-muted-foreground">Aperçu sur 10 000 FCFA</p>
+          <p className="font-mono uppercase tracking-[0.2em] text-muted-foreground">
+            Aperçu sur 10 000 FCFA
+          </p>
           <p className="mt-1">
             HT {fcfa(sample.ht)} · TVA {fcfa(sample.vat)} · TTC {fcfa(sample.ttc)}
           </p>
@@ -1358,8 +1901,9 @@ function BillingPanel() {
             Catégories interdites / réglementées
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Un produit dont le nom ou la description contient un terme <strong>interdit</strong> ne peut pas être créé.
-            Les termes <strong>réglementés</strong> déclenchent un avertissement.
+            Un produit dont le nom ou la description contient un terme <strong>interdit</strong> ne
+            peut pas être créé. Les termes <strong>réglementés</strong> déclenchent un
+            avertissement.
           </p>
 
           <form onSubmit={addTerm} className="mt-4 flex flex-wrap items-end gap-2">
@@ -1367,20 +1911,31 @@ function BillingPanel() {
               <Text label="Terme" value={term.term} onChange={(v) => setTerm({ ...term, term: v })} required />
             </div>
             <div className="min-w-48 flex-[2]">
-              <Text label="Motif" value={term.reason} onChange={(v) => setTerm({ ...term, reason: v })} />
+              <Text
+                label="Motif"
+                value={term.reason}
+                onChange={(v) => setTerm({ ...term, reason: v })}
+              />
             </div>
             <label className="block">
-              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Niveau</span>
+              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                Niveau
+              </span>
               <select
                 value={term.level}
-                onChange={(e) => setTerm({ ...term, level: e.target.value as RestrictedTerm["level"] })}
+                onChange={(e) =>
+                  setTerm({ ...term, level: e.target.value as RestrictedTerm["level"] })
+                }
                 className="mt-1 rounded-lg border-2 border-ink/15 bg-card px-3 py-2 text-sm"
               >
                 <option value="interdit">Interdit</option>
                 <option value="reglemente">Réglementé</option>
               </select>
             </label>
-            <button type="submit" className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-ink-foreground">
+            <button
+              type="submit"
+              className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-ink-foreground"
+            >
               Ajouter
             </button>
           </form>
@@ -1390,7 +1945,9 @@ function BillingPanel() {
               <li key={t.id} className="flex items-center gap-3 py-2.5 text-sm">
                 <span
                   className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-widest ${
-                    t.level === "interdit" ? "bg-destructive/10 text-destructive" : "bg-ember/10 text-ember"
+                    t.level === "interdit"
+                      ? "bg-destructive/10 text-destructive"
+                      : "bg-ember/10 text-ember"
                   }`}
                 >
                   {t.level === "interdit" ? "interdit" : "réglementé"}

@@ -13,10 +13,10 @@ export const Route = createFileRoute("/produit/$slug")({
     const label = params.slug.replace(/-/g, " ");
     return {
       meta: [
-        { title: `${label} — PMD Sénégal` },
-        { name: "description", content: `${label} en vente sur PMD. Livraison Dakar et régions, paiement Wave, Orange Money ou à la livraison.` },
-        { property: "og:title", content: `${label} — PMD` },
-        { property: "og:description", content: `Commandez ${label} sur PMD, livré partout au Sénégal.` },
+        { title: `${label} — NOOR BUSINESS SERVICE` },
+        { name: "description", content: `${label} en vente sur NOOR BUSINESS SERVICE. Livraison Dakar et régions, paiement Wave, Orange Money ou à la livraison.` },
+        { property: "og:title", content: `${label} — NOOR BUSINESS SERVICE` },
+        { property: "og:description", content: `Commandez ${label} sur NOOR BUSINESS SERVICE, livré partout au Sénégal.` },
       ],
     };
   },
@@ -153,7 +153,7 @@ function ProductPage() {
               {product.stock === 0 ? "Rupture de stock" : "Ajouter au panier"}
             </button>
             <a
-              href={`https://wa.me/221770000000?text=${encodeURIComponent(`Bonjour PMD, je suis intéressé par : ${product.name}`)}`}
+              href={`https://wa.me/221770000000?text=${encodeURIComponent(`Bonjour NOOR BUSINESS SERVICE, je suis intéressé par : ${product.name}`)}`}
               className="rounded-full border-2 border-ink px-6 py-3 font-semibold hover:bg-ink hover:text-ink-foreground"
             >
               WhatsApp

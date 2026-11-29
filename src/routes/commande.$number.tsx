@@ -13,9 +13,9 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/commande/$number")({
   head: () => ({
     meta: [
-      { title: "Suivi de commande — PMD" },
-      { name: "description", content: "Suivez l'avancement de votre commande PMD et téléchargez votre reçu." },
-      { property: "og:title", content: "Suivi de commande — PMD" },
+      { title: "Suivi de commande — NOOR BUSINESS SERVICE" },
+      { name: "description", content: "Suivez l'avancement de votre commande NOOR BUSINESS SERVICE et téléchargez votre reçu." },
+      { property: "og:title", content: "Suivi de commande — NOOR BUSINESS SERVICE" },
       { property: "og:description", content: "Statut de préparation, livraison et reçu téléchargeable." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -89,7 +89,7 @@ function TrackingPage() {
           <input
             type="tel"
             required
-            placeholder="+221 77 000 00 00"
+            placeholder="+221 77 161 39 07"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             className="rounded-xl border-2 border-ink/15 px-4 py-2.5 text-sm"

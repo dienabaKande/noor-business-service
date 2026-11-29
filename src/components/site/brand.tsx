@@ -52,11 +52,11 @@ export function Logo({
           ? "inline-flex items-center"
           : "inline-flex items-center rounded-2xl bg-[#f7f7f7] px-3 py-2"
       }
-      aria-label="PMD — def bamou"
+      aria-label="NOOR BUSINESS SERVICE"
     >
       <img
         src={lockup}
-        alt="PMD def bamou"
+        alt="NOOR BUSINESS SERVICE"
         className={compact ? "h-8 w-auto" : "h-11 w-auto"}
         width={1115}
         height={447}

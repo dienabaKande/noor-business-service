@@ -11,12 +11,12 @@ export const Route = createFileRoute("/categorie/$slug")({
     const label = params.slug.replace(/-/g, " ");
     return {
       meta: [
-        { title: `${label} — Maraîcher PMD Sénégal` },
+        { title: `${label} — NOOR BUSINESS SERVICE` },
         {
           name: "description",
           content: `Récolte ${label} du terroir sénégalais : sélection maraîchère livrée à Dakar, paiement Wave, Orange Money ou à la livraison.`,
         },
-        { property: "og:title", content: `${label} — PMD` },
+        { property: "og:title", content: `${label} — NOOR BUSINESS SERVICE` },
         { property: "og:description", content: `Sélection ${label} livrée du champ à votre table.` },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },

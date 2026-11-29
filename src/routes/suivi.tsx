@@ -4,7 +4,7 @@ import { useState } from "react";
 export const Route = createFileRoute("/suivi")({
   head: () => ({
     meta: [
-      { title: "Suivre ma commande — PMD" },
+      { title: "Suivre ma commande — NOOR BUSINESS SERVICE" },
       { name: "description", content: "Retrouvez votre commande avec son numéro et votre téléphone." },
     ],
   }),
@@ -42,7 +42,7 @@ function SuiviPage() {
         <input
           type="tel"
           required
-          placeholder="+221 77 000 00 00"
+          placeholder="+221 77 161 39 07"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
           className="rounded-xl border-2 border-ink/15 px-4 py-2.5 text-sm"

@@ -9,7 +9,7 @@ function escapeHtml(value: string) {
 }
 
 export function invoiceNumber(order: OrderRow, company: CompanySettings) {
-  return `${company.invoice_prefix || "FAC"}-${order.order_number.replace(/^PMD-/, "")}`;
+  return `${company.invoice_prefix || "FAC"}-${order.order_number.replace(/^(PMD|NBS)-/, "")}`;
 }
 
 export function invoiceHtml(

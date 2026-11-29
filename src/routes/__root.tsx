@@ -84,14 +84,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "PMD — Maraîcher sénégalais, livré à Dakar" },
+      { title: "NOOR BUSINESS SERVICE — Marketplace au Sénégal, livré à Dakar" },
       {
         name: "description",
         content:
-          "PMD def bamou : légumes, fruits, herbes et paniers maraîchers récoltés au Sénégal et livrés à Dakar. Paiement Wave, Orange Money ou à la livraison.",
+          "NOOR BUSINESS SERVICE : produits frais et du quotidien livrés à Dakar et dans les régions. Paiement Wave, Orange Money ou à la livraison.",
       },
-      { name: "author", content: "PMD" },
-      { property: "og:title", content: "PMD — Maraîcher sénégalais" },
+      { name: "author", content: "NOOR BUSINESS SERVICE" },
+      { property: "og:title", content: "NOOR BUSINESS SERVICE — Marketplace sénégalaise" },
       { property: "og:description", content: "Du champ à votre table, livré à Dakar." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -99,7 +99,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-      { name: "apple-mobile-web-app-title", content: "PMD" },
+      { name: "apple-mobile-web-app-title", content: "NOOR" },
       { name: "format-detection", content: "telephone=no" },
     ],
     links: [

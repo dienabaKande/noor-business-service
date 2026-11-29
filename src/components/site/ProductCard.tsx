@@ -46,7 +46,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
             </Link>
           </h3>
           <p className="mt-1.5 text-base font-medium text-foreground/70">
-            {product.brand ?? "PMD"}
+            {product.brand ?? "NOOR"}
             {unit ? ` • ${unit}` : ""}
           </p>
         </div>

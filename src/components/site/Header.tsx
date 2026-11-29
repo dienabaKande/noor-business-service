@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
-import { Menu, Search, ShoppingBag, User } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Menu, Moon, Search, ShoppingBag, SunMedium, User } from "lucide-react";
 import { Logo } from "./brand";
 import { useCart } from "@/lib/cart";
 import { useAuth } from "@/lib/auth";
@@ -14,8 +14,24 @@ export function Header() {
   const { isStaff } = useAuth();
   const navigate = useNavigate();
   const [term, setTerm] = useState("");
+  const [isDark, setIsDark] = useState(false);
   const { data: categories = [] } = useQuery({ queryKey: ["categories"], queryFn: fetchCategories });
   const roots = categories.filter((c) => !c.parent_id && c.is_active);
+
+  useEffect(() => {
+    setIsDark(document.documentElement.classList.contains("dark"));
+  }, []);
+
+  const toggleTheme = () => {
+    const next = !isDark;
+    setIsDark(next);
+    document.documentElement.classList.toggle("dark", next);
+    try {
+      localStorage.setItem("pmd-theme", next ? "dark" : "light");
+    } catch {
+      // stockage indisponible (navigation privée, etc.) — pas bloquant
+    }
+  };
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,7 +41,6 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex h-[72px] max-w-7xl items-center gap-3 px-4">
-
         <Sheet>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Menu">
@@ -88,8 +103,15 @@ export function Header() {
           </div>
         </form>
 
-
         <div className="ml-auto flex items-center gap-1 md:ml-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={isDark ? "Passer en mode clair" : "Passer en mode sombre"}
+            onClick={toggleTheme}
+          >
+            {isDark ? <SunMedium /> : <Moon />}
+          </Button>
           <Button asChild variant="ghost" size="icon" aria-label="Suivre ma commande">
             <Link to="/suivi">
               <User />

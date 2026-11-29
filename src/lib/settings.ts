@@ -33,7 +33,7 @@ export const rolesTable = () => db.from("user_roles");
 
 export const DEFAULT_COMPANY: CompanySettings = {
   id: "",
-  legal_name: "PMD def bamou",
+  legal_name: "NOOR BUSINESS SERVICE",
   ninea: "",
   rccm: "",
   address: "Dakar, Sénégal",

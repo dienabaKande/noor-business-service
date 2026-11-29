@@ -9,10 +9,10 @@ import { frMessage } from "@/lib/errors";
 export const Route = createFileRoute("/admin_/login")({
   head: () => ({
     meta: [
-      { title: "Connexion équipe — Back-office PMD" },
-      { name: "description", content: "Accès réservé à l'équipe PMD : gestion du catalogue, des commandes et des livraisons." },
-      { property: "og:title", content: "Connexion équipe — PMD" },
-      { property: "og:description", content: "Espace d'administration PMD." },
+      { title: "Connexion équipe — Back-office NOOR BUSINESS SERVICE" },
+      { name: "description", content: "Accès réservé à l'équipe NOOR BUSINESS SERVICE : gestion du catalogue, des commandes et des livraisons." },
+      { property: "og:title", content: "Connexion équipe — NOOR BUSINESS SERVICE" },
+      { property: "og:description", content: "Espace d'administration NOOR BUSINESS SERVICE." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -52,7 +52,7 @@ function AdminLogin() {
         <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-ember">
           <ShieldCheck className="size-4" strokeWidth={1.75} /> Back-office
         </div>
-        <h1 className="display mt-4 text-4xl leading-none tracking-tight">PMD · Équipe</h1>
+        <h1 className="display mt-4 text-4xl leading-none tracking-tight">NOOR BUSINESS SERVICE · Équipe</h1>
         <p className="mt-2 text-sm text-ink-foreground/60">
           Espace réservé aux administrateurs, managers et support. Les clients se connectent depuis la boutique.
         </p>

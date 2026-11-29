@@ -6,10 +6,10 @@ import { fcfa } from "@/lib/format";
 export const Route = createFileRoute("/panier")({
   head: () => ({
     meta: [
-      { title: "Mon panier — PMD Sénégal" },
-      { name: "description", content: "Vérifiez vos articles avant de commander sur PMD, livraison Dakar et régions." },
-      { property: "og:title", content: "Mon panier — PMD" },
-      { property: "og:description", content: "Votre sélection PMD prête à être commandée." },
+      { title: "Mon panier — NOOR BUSINESS SERVICE" },
+      { name: "description", content: "Vérifiez vos articles avant de commander sur NOOR BUSINESS SERVICE, livraison Dakar et régions." },
+      { property: "og:title", content: "Mon panier — NOOR BUSINESS SERVICE" },
+      { property: "og:description", content: "Votre sélection NOOR BUSINESS SERVICE prête à être commandée." },
     ],
   }),
   component: CartPage,

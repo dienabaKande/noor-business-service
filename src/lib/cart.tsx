@@ -20,7 +20,7 @@ type CartValue = {
   clear: () => void;
 };
 
-const KEY = "pmd-cart-v1";
+const KEY = "noor-cart-v1";
 const CartContext = createContext<CartValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {

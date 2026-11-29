@@ -1,5 +1,5 @@
-/* PMD — service worker : installation PWA + tolérance aux coupures réseau */
-const VERSION = "pmd-v3";
+/* NOOR BUSINESS SERVICE — service worker : installation PWA + tolérance aux coupures réseau */
+const VERSION = "noor-v1";
 const SHELL = `${VERSION}-shell`;
 const ASSETS = `${VERSION}-assets`;
 const IMAGES = `${VERSION}-images`;
