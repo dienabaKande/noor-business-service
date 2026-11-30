@@ -8,7 +8,7 @@ const socials = [
   { label: "Instagram", href: "https://instagram.com", Icon: Instagram },
   { label: "Facebook", href: "https://facebook.com", Icon: Facebook },
   { label: "YouTube", href: "https://youtube.com", Icon: Youtube },
-  { label: "WhatsApp", href: "https://wa.me/221770000000", Icon: MessageCircle },
+  { label: "WhatsApp", href: "https://wa.me/221771613907", Icon: MessageCircle },
 ];
 
 export function Footer() {
@@ -67,7 +67,7 @@ export function Footer() {
             <ul className="mt-5 space-y-2.5 text-sm text-panel-foreground/85">
               <li>
                 <a
-                  href="https://wa.me/221770000000"
+                  href="https://wa.me/221771613907"
                   className="transition-colors hover:text-panel-foreground"
                 >
                   +221 77 161 39 07

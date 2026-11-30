@@ -28,13 +28,13 @@ function SuiviPage() {
     <div className="mx-auto max-w-md px-4 py-24">
       <h1 className="display text-4xl tracking-tight">Suivre ma commande</h1>
       <p className="mt-3 text-muted-foreground">
-        Entrez votre numéro de commande (ex. PMD-XXXXX) et le téléphone utilisé pour commander.
+        Entrez votre numéro de commande (ex. NBS-XXXXX) et le téléphone utilisé pour commander.
       </p>
       <form className="mt-6 flex flex-col gap-3" onSubmit={submit}>
         <input
           type="text"
           required
-          placeholder="Numéro de commande (PMD-...)"
+          placeholder="Numéro de commande (NBS-...)"
           value={number}
           onChange={(e) => setNumber(e.target.value)}
           className="rounded-xl border-2 border-ink/15 px-4 py-2.5 text-sm"

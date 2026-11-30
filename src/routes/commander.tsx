@@ -117,7 +117,7 @@ function CheckoutPage() {
             <legend className="font-mono text-[11px] uppercase tracking-[0.25em] text-ember">Coordonnées</legend>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <Field label="Nom complet" value={form.name} onChange={(v) => setForm({ ...form, name: v })} required />
-              <Field label="Téléphone" value={form.phone} onChange={(v) => setForm({ ...form, phone: v })} required placeholder="+221 77 161 39 07" />
+              <Field label="Téléphone" value={form.phone} onChange={(v) => setForm({ ...form, phone: v })} required placeholder="+221 77 000 00 00" />
               <div className="sm:col-span-2">
                 <Field label="Adresse de livraison" value={form.address} onChange={(v) => setForm({ ...form, address: v })} required />
               </div>
