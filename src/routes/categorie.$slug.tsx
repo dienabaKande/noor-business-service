@@ -81,7 +81,7 @@ function CategoryPage() {
         <h2 className="text-xs font-semibold uppercase tracking-[0.22em] text-ember">Trier</h2>
         <div className="mt-3 flex flex-col">
           {[
-            { v: "recent", l: "Récolte récente" },
+            { v: "recent", l: "Récent" },
             { v: "price-asc", l: "Prix croissant" },
             { v: "price-desc", l: "Prix décroissant" },
           ].map((o) => (
@@ -219,7 +219,7 @@ function CategoryPage() {
         <div className="sticky top-[72px] z-20 -mx-6 flex items-center justify-between gap-4 border-b border-ink/10 bg-background/85 px-6 py-4 backdrop-blur-xl sm:-mx-12 sm:px-12">
           <p className="text-sm font-medium uppercase tracking-[0.18em] text-foreground/70">
             {loadingProducts
-              ? "Récolte en cours…"
+              ? " En cours…"
               : `${visible.length} référence${visible.length > 1 ? "s" : ""}`}
           </p>
           <div className="flex items-center gap-3">
@@ -262,7 +262,7 @@ function CategoryPage() {
               </div>
             ) : visible.length === 0 ? (
               <div className="border-y border-ink/10 py-24 text-center">
-                <p className="display text-4xl text-ink">Rien à récolter ici</p>
+                <p className="display text-4xl text-ink">Indisponible</p>
                 <p className="mt-4 text-base text-foreground/70">
                   Aucun produit ne correspond à ces critères.
                 </p>

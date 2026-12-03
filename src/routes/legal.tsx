@@ -16,7 +16,7 @@ const SECTIONS = [
   {
     id: "editeur",
     title: "Éditeur",
-    body: "NOOR BUSINESS SERVICE — marketplace généraliste basée à Dakar, Sénégal. Contact : +221 77 161 39 07. NINEA et RCCM en cours d'immatriculation.",
+    body: "NOOR BUSINESS SERVICE — marketplace généraliste basée à Dakar, Sénégal. Contact : +221 76 451 64 09. NINEA et RCCM en cours d'immatriculation.",
   },
   {
     id: "cgv",

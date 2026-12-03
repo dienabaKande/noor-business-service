@@ -28,7 +28,9 @@ export const Route = createFileRoute("/")({
 const HERO_SLIDES = [
   { src: "/images/hero/hero-1.jpeg", alt: "Livraison de commandes à Dakar" },
   { src: "/images/hero/hero-2.jpg", alt: "Colis NOOR BUSINESS SERVICE prêt à être livré" },
-  { src: "/images/hero/hero-3.jpg", alt: "Produits frais et essentiels du quotidien" },
+  { src: "/images/hero/hero-3.jpeg", alt: "Commandez en quelques clics, payez en toute sécurité et recevez vos articles rapidement chez vous" },
+  { src: "/images/hero/hero-4.jpeg", alt: "Commandez en quelques clics, payez en toute sécurité et recevez vos articles rapidement chez vous" },
+
 ];
 
 function Home() {

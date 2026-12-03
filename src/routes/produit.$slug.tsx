@@ -153,7 +153,7 @@ function ProductPage() {
               {product.stock === 0 ? "Rupture de stock" : "Ajouter au panier"}
             </button>
             <a
-              href={`https://wa.me/221771613907?text=${encodeURIComponent(`Bonjour NOOR BUSINESS SERVICE, je suis intéressé par : ${product.name}`)}`}
+              href={`https://wa.me/221764516409?text=${encodeURIComponent(`Bonjour NOOR BUSINESS SERVICE, je suis intéressé par : ${product.name}`)}`}
               className="rounded-full border-2 border-ink px-6 py-3 font-semibold hover:bg-ink hover:text-ink-foreground"
             >
               WhatsApp

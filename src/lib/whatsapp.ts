@@ -1,6 +1,6 @@
 // src/lib/whatsapp.ts
 // Numero WhatsApp du client, format international SANS le "+" ni espaces (Senegal = 221...).
-export const WHATSAPP_NUMBER = "221771613907"; // <-- A REMPLACER par le vrai numero
+export const WHATSAPP_NUMBER = "221764516409"; // <-- A REMPLACER par le vrai numero
 
 type Line = { name: string; quantity: number; price: number };
 
